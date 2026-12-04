@@ -1321,6 +1321,9 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
 .side a[data-tab="disputeFormTab"]{display:none !important}
 #submitMenu .sm-label:has(+ a[data-tab="disputeFormTab"]){display:none !important}
 #ssPodium,#ssPodiumNote{display:none !important}
+/* Announcements are removed from this dashboard: menu entries, the Dashboard strip, the high-priority banner and the two pages */
+.side a[data-tab="announcementsTab"],.side a[data-tab="announcementFormTab"],#dashAnnouncements,#highAnnouncements,#announcementsTab,#announcementFormTab{display:none !important}
+#submitMenu .sm-label:has(+ a[data-tab="announcementFormTab"]){display:none !important}
 </style>
 </head>
 
@@ -2639,7 +2642,7 @@ async function loadAttendance() {
     [ptoList, calledOffList, announcementList, attTimeList, loliRows, disputeRows, shortRows] = await Promise.all([
       loadSheet(URLS.pto),
       loadSheet(URLS.calledOff),
-      fetchCSV(URLS.announcements),
+      Promise.resolve([]),      // Lite: announcements are not loaded
       loadSheet(URLS.attTime).catch(() => []),      // if this tab fails, everything else keeps working
       fetchCSV(URLS.loli, { raw: true }).catch(e => { loliInfo.error = e.message; return []; }),
       DISPUTE_GID ? fetchCSV(sheetUrl(DISPUTE_GID), { raw: true }).catch(e => { disputeInfo.error = e.message; return []; }) : Promise.resolve([]),
@@ -7067,7 +7070,6 @@ function buildAgentSummary() {
   const totals = D.agents.map(x => sumRoll(x, selYm).total).filter(v => v != null).sort((p, q) => q - p);
   const rank = me.total != null ? totals.findIndex(v => v <= me.total) + 1 : null;
   const cards =
-    cardC('🏆 Stack rank', rank ? '#' + rank : '—', bc(bandOf('total', me.total)), me.total != null ? `${me.total.toFixed(1)} pts · of ${totals.length} agents` : 'No stack ranking data', 'Performance Stack Ranking position by total points, averaged over the months (green 85+, amber 60-84)') +
     cardC('📅 Attendance', pc(me.pct), bc(bandOf('att', me.pct)), `${me.w.toFixed(1)} / ${me.e.toFixed(1)} hrs`, 'Hours worked ÷ hours expected (green 95%+, amber 91-94.9%, red below 91%)') +
     cardC('✅ QA audits', pc(me.qa), bc(bandOf('qa', me.qa)), `${me.qn} audit${me.qn === 1 ? '' : 's'}`, 'Average QA score of all the audits in the period (green 95%+, amber 85-94.9%)') +
     scCard('Working Rate', '💼 Working rate') +
