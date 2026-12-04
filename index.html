@@ -7110,12 +7110,10 @@ function buildAgentSummary() {
     <div class="stats sum-cards five" style="margin-bottom:16px">${cards}</div>
     <h3 class="sum-h" style="margin-top:16px">Quality assurance</h3>
     <div class="panel"><div class="schedule-container" id="agSumQaBox">${agSumQaHtml()}</div></div>
-    <h3 class="sum-h">Overall Metric Scorecard</h3>
-    <div class="panel"><div class="schedule-container">${scores}</div></div>
     <h3 class="sum-h" style="margin-top:16px">Misroutes</h3>
     <div class="panel"><div class="schedule-container">${agSumMisHtml(a, selYm)}</div></div>
-    <h3 class="sum-h" style="margin-top:16px">Performance stack ranking</h3>
-    <div class="panel"><div class="schedule-container">${stack}</div></div>
+    <h3 class="sum-h" style="margin-top:16px">Overall Metric Scorecard</h3>
+    <div class="panel"><div class="schedule-container">${scores}</div></div>
     <div class="trk-legend" style="margin-top:12px"><span class="trk-chip st-present">Green: target met</span><span class="trk-chip st-partial">Amber: just below</span><span class="trk-chip st-absent">Red: well below</span></div>`;
 }
 
@@ -7893,7 +7891,15 @@ function ssMonthPoint(tym, rows, idx, today) {
       const v = metricVal(r[I.total]); if (typeof v === 'number') tots.push(v);
     });
   }
-  return { ym: tym, att: he ? hw / he * 100 : null, qa: ssAvg(qs), total: ssAvg(tots) };
+  /* Working rate and Compliance: average of the agents' figures for the month; Misroutes: added up (same as the headline cards) - all from the Overall Metric Scorecard */
+  const mKeys = mcsHeads.map(mcsKey);
+  const mcsM = (name, add) => {
+    const i = agsumFindCol(name, mKeys);
+    if (i < 0 || mcsI.agent < 0 || mcsI.month < 0) return null;
+    const nums = mcsRows.filter(r => ssMonthMatches(r[mcsI.month], tym) && names.has(normName(r[mcsI.agent]))).map(r => metricVal(r[i])).filter(v => typeof v === 'number');
+    return nums.length ? nums.reduce((t, v) => t + v, 0) / (add ? 1 : nums.length) : null;
+  };
+  return { ym: tym, att: he ? hw / he * 100 : null, qa: ssAvg(qs), total: ssAvg(tots), wr: mcsM('Working Rate'), cp: mcsM('Compliance'), mis: mcsM('Misroutes', true) };
 }
 
 /* =====================================================================
@@ -8762,7 +8768,7 @@ function buildScoreSummary() {
   ssBuildFullTables(selYms, sup, q);
 
   /* Monthly trend: every month of the picked year so far (supervisor filter applies; cached because it covers many months) */
-  const ckey = [estData.length, qaList.length, metricRows.length, loliInfo.rows, ptoAllList.length, calledOffList.length, attTimeList.length].join('|');
+  const ckey = [estData.length, qaList.length, metricRows.length, mcsRows.length, loliInfo.rows, ptoAllList.length, calledOffList.length, attTimeList.length].join('|');
   if (ssTrendCache.key !== ckey) { ssTrendCache.key = ckey; ssTrendCache.map.clear(); }
   const lastMo = y === estNow().getFullYear() ? estNow().getMonth() + 1 : 12, pts = [];
   for (let mo = 1; mo <= lastMo; mo++) {
@@ -8771,22 +8777,24 @@ function buildScoreSummary() {
     pts.push(ssTrendCache.map.get(ck));
   }
   const ssSet = ssSel;
-  const shownPts = pts.filter(p => p.att != null || p.qa != null || p.total != null);
-  const bars = (key, color, unit) => {
+  const shownPts = pts.filter(p => p.att != null || p.qa != null || p.wr != null || p.cp != null || p.mis != null);
+  const bars = (key, color, unit, count) => {      // count = true: a plain number (Misroutes) scaled from 0 up to its highest month, not a % out of 100
     const vals = shownPts.map(p => p[key]).filter(v => v != null);
     if (!vals.length) return '<div class="empty" style="--c:#6c757d">No data yet</div>';
-    const lo = Math.max(0, Math.floor((Math.min(...vals) - 5) / 5) * 5), hi = 100;
+    const lo = count ? 0 : Math.max(0, Math.floor((Math.min(...vals) - 5) / 5) * 5), hi = count ? (Math.max(...vals) * 1.15 || 1) : 100;
     return '<div class="bars">' + shownPts.map(p => {
       const v = p[key], h = v == null ? 0 : Math.max(2, (v - lo) / (hi - lo) * 100);
-      return `<div class="bar-col"><div class="bar-val">${v == null ? '—' : v.toFixed(1)}</div>
+      return `<div class="bar-col"><div class="bar-val">${v == null ? '—' : count ? +v.toFixed(2) : v.toFixed(1)}</div>
         <div class="bar-area"><div class="bar-fill" style="height:${h}%;background:${color};${ssSet.has(p.ym) ? 'outline:2px solid var(--ink);outline-offset:1px' : ''}"></div></div>
         <div class="bar-lbl" style="${ssSet.has(p.ym) ? 'font-weight:800;color:var(--ink)' : ''}">${ssMonShort(p.ym)}</div></div>`;
-    }).join('') + `</div><div class="bar-axis">Scale ${lo} - ${hi}${unit} · outlined bar = month(s) picked</div>`;
+    }).join('') + `</div><div class="bar-axis">Scale ${lo} - ${count ? +hi.toFixed(1) : hi}${unit} · outlined bar = month(s) picked</div>`;
   };
   $('ssTrend').innerHTML =
     `<div class="panel"><h3>📊 Attendance %</h3>${bars('att', '#1e88e5', '%')}</div>` +
     `<div class="panel"><h3>⭐ QA score %</h3>${bars('qa', '#17a2b8', '%')}</div>` +
-    `<div class="panel"><h3>🏆 Avg Stack Ranking total</h3>${bars('total', '#28a745', '')}</div>`;
+    `<div class="panel"><h3>💼 Working rate %</h3>${bars('wr', '#28a745', '%')}</div>` +
+    `<div class="panel"><h3>📋 Compliance %</h3>${bars('cp', '#7e57c2', '%')}</div>` +
+    `<div class="panel"><h3>🔀 Misroutes</h3>${bars('mis', '#e53935', '', true)}</div>`;
 
   /* Current-month scorecard: always this month, whatever months are ticked above */
   buildSsCurrent(rosterUnder(sup, today), q, idx, today);   // current month: TL as of today
