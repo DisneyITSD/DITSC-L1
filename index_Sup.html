@@ -1311,6 +1311,17 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
 #arTable td b{display:inline;font-size:14px}
 #arTable td small{display:block;font-size:11px;line-height:1.2;margin-top:1px}
 </style>
+<style id="liteMenu">
+/* Lite dashboard: these menu entries are hidden (the pages and every function still work, only the sidebar links are hidden) */
+.side a[data-tab="rosterTab"],
+.side a[data-tab="lateTab"],
+.side a[data-tab="lbprrTab"],
+.side a[data-tab="trackerTab"],
+.side a[data-tab="leaveTrendTab"],
+.side a[data-tab="autoRankTab"],
+.side a[data-tab="disputeFormTab"]{display:none !important}
+#submitMenu .sm-label:has(+ a[data-tab="disputeFormTab"]){display:none !important}
+</style>
 </head>
 
 <body>
