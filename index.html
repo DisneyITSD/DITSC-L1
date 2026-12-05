@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DITSC L1 - Dashboard</title>
+<title>DITSC L1 English - Phone Dashboard</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://docs.google.com" crossorigin>
@@ -1318,20 +1318,6 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
 #arTable td b{display:inline;font-size:14px}
 #arTable td small{display:block;font-size:11px;line-height:1.2;margin-top:1px}
 </style>
-<style id="liteMenu">
-/* Lite dashboard: these menu entries are hidden (the pages and every function still work, only the sidebar links are hidden) */
-.side a[data-tab="weeklyReportTab"],
-.side a[data-tab="lateTab"],
-.side a[data-tab="lbprrTab"],
-.side a[data-tab="leaveTrendTab"],
-.side a[data-tab="autoRankTab"],
-.side a[data-tab="disputeFormTab"]{display:none !important}
-#submitMenu .sm-label:has(+ a[data-tab="disputeFormTab"]){display:none !important}
-#ssPodium,#ssPodiumNote{display:none !important}
-/* Announcements are removed from this dashboard: menu entries, the Dashboard strip, the high-priority banner and the two pages */
-.side a[data-tab="announcementsTab"],.side a[data-tab="announcementFormTab"],#dashAnnouncements,#highAnnouncements,#announcementsTab,#announcementFormTab{display:none !important}
-#submitMenu .sm-label:has(+ a[data-tab="announcementFormTab"]){display:none !important}
-</style>
 </head>
 
 <body>
@@ -1342,7 +1328,7 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
 <aside class="side">
   <div class="brand" title="One Team. One Goal. Endless Magic.">
     <img src="logo.gif" class="logo" alt="Logo" onerror="this.style.display='none'">
-    <div><div class="title">DITSC L1</div><div class="subtitle" id="teamSubtitle">Phone</div></div>
+    <div><div class="title">DITSC L1 English</div><div class="subtitle" id="teamSubtitle">Phone</div></div>
   </div>
   <nav class="tabs" aria-label="Main">
     <div class="nav-group" data-group="Overview">
@@ -1367,7 +1353,7 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
       <button type="button" class="nav-label" aria-expanded="false"><span>Attendance</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="nav-items"><div>
         <a class="tab-btn" href="#ptoTab" data-tab="ptoTab"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg><span>Leaves</span></a>
-        <a class="tab-btn" href="#calledOffTab" data-tab="calledOffTab"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/></svg><span>Called Off</span></a>
+        <a class="tab-btn" href="#calledOffTab" data-tab="calledOffTab"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/></svg><span>Absenteeism</span></a>
         <a class="tab-btn" href="#lateTab" data-tab="lateTab"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Late / Left early</span></a>
         <a class="tab-btn" href="#lbprrTab" data-tab="lbprrTab" data-title="Unavailable Time"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M6 2v3M10 2v3M14 2v3"/></svg><span>Unavailable Time</span></a>
         <a class="tab-btn" href="#trackerTab" data-tab="trackerTab"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg><span>Attendance tracker</span></a>
@@ -1427,6 +1413,7 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
     <input type="date" id="selectedDate">
     <select id="interval"></select>
     <select id="supervisor"><option>All Supervisors</option></select>
+    <label style="display:flex;align-items:center;gap:6px;font-weight:600">🎯 Min agents <input type="number" min="0" class="minTargetInput"></label>
     <button id="showStaffingBtn" onclick="runLookup()">Show Staffing</button>
     <button type="button" class="blue" data-tab="missingTab" title="Open the Missing Agent Checker">🔎 Missing Agent Checker</button>
     <button class="blue" onclick="refreshAttendanceData(true)">↻ Refresh Attendance</button>
@@ -1459,7 +1446,7 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
       <ul id="upcomingLunchList"></ul>
     </div>
     <div class="panel"><h3>📋 Leave</h3><div id="ptoList"></div></div>
-    <div class="panel"><h3>🚫 Called Off</h3><div id="calledOffList"></div></div>
+    <div class="panel"><h3>🚫 Absenteeism</h3><div id="calledOffList"></div></div>
     <div class="panel" id="otPanel" style="display:none">
       <h3>⏱ Overtime</h3>
       <ul id="otList"></ul>
@@ -1482,7 +1469,7 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
       <div><h4>🟢 Coming on</h4><ul id="comingOnList"></ul></div>
       <div><h4>🔴 Going off</h4><ul id="goingOffList"></ul></div>
     </div>
-    <h4>📊 Projected headcount</h4>
+    <h4>📊 Projected headcount (vs. minimum)</h4>
     <div id="projectionRow"></div>
   </div>
 
@@ -1580,7 +1567,7 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
   <div class="daily-summary">
     <div class="summary-box">✅ Working: <span id="dvWorking">0</span></div>
     <div class="summary-box">📋 Leaves: <span id="dvPTO">0</span></div>
-    <div class="summary-box">🚫 Called Off: <span id="dvAttendance">0</span></div>
+    <div class="summary-box">🚫 Absenteeism: <span id="dvAttendance">0</span></div>
     <div class="summary-box">⚫ OFF: <span id="dvOff">0</span></div>
   </div>
 
@@ -1842,10 +1829,10 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
     <div class="ss-tools"><div class="msel" id="ssMcsTableColWrap"><button type="button" class="ss-fchip" id="ssMcsTableColBtn" aria-haspopup="true">⚙ Columns ▾</button><div class="msel-panel tbl-cols" id="ssMcsTableColPanel" hidden></div></div></div>
     <div class="panel ss-full"><div class="schedule-container"><table id="ssMcsTable"><thead></thead><tbody></tbody></table></div></div>
 
-    <h3 class="sum-h" style="display:none">Stack Ranking <button type="button" class="sum-link" onclick="ssGoTab('metricTab')">Open page →</button></h3>
-    <div class="daily-summary" id="ssMetricMeta" style="display:none"></div>
-    <div class="ss-tools" style="display:none"><div class="msel" id="ssMetricTableColWrap"><button type="button" class="ss-fchip" id="ssMetricTableColBtn" aria-haspopup="true">⚙ Columns ▾</button><div class="msel-panel tbl-cols" id="ssMetricTableColPanel" hidden></div></div></div>
-    <div class="panel ss-full" style="display:none"><div class="schedule-container"><table id="ssMetricTable"><thead></thead><tbody></tbody></table></div></div>
+    <h3 class="sum-h">Stack Ranking <button type="button" class="sum-link" onclick="ssGoTab('metricTab')">Open page →</button></h3>
+    <div class="daily-summary" id="ssMetricMeta"></div>
+    <div class="ss-tools"><div class="msel" id="ssMetricTableColWrap"><button type="button" class="ss-fchip" id="ssMetricTableColBtn" aria-haspopup="true">⚙ Columns ▾</button><div class="msel-panel tbl-cols" id="ssMetricTableColPanel" hidden></div></div></div>
+    <div class="panel ss-full"><div class="schedule-container"><table id="ssMetricTable"><thead></thead><tbody></tbody></table></div></div>
   </div>
   <details class="view-more"><summary>ℹ️ About the tables and export</summary>
     <div class="view-hint">Click a column title to sort; 🚩 on a score means it is below target; the Coaching column lists every measure that is below target. Work Rate, FCR and Misroutes come from the Overall Metric Scorecard.<br>The Current Month Scorecard always shows the current month only, whatever months are ticked.<br>⚙ Columns hides columns you don't use (remembered in this browser). 🔗 Copy link shares this exact view. Press / anywhere to jump to an agent.</div>
@@ -2180,7 +2167,7 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
 
 <!-- ============ FORMS ============ -->
 <section class="tab-panel" id="attendanceFormTab" hidden>
-  <div class="view-hint">📝 Submit attendance records (called off, NCNS, running late, left early) directly from the dashboard.<br>They appear on Called Off and feed the Attendance tracker, Monthly view and Summary.</div>
+  <div class="view-hint">📝 Submit attendance records (called off, NCNS, running late, left early) directly from the dashboard.<br>They appear on Absenteeism and feed the Attendance tracker, Monthly view and Summary.</div>
   <div class="note amber" style="padding:15px;box-shadow:var(--shadow)">
     <h3 style="color:#b26a00">⚠️ Important Reminder</h3>
     <p style="margin:0">
@@ -2668,7 +2655,7 @@ async function loadAttendance() {
     [ptoList, calledOffList, announcementList, attTimeList, loliRows, disputeRows, shortRows] = await Promise.all([
       loadSheet(URLS.pto),
       loadSheet(URLS.calledOff),
-      Promise.resolve([]),      // Lite: announcements are not loaded
+      fetchCSV(URLS.announcements),
       loadSheet(URLS.attTime).catch(() => []),      // if this tab fails, everything else keeps working
       fetchCSV(URLS.loli, { raw: true }).catch(e => { loliInfo.error = e.message; return []; }),
       DISPUTE_GID ? fetchCSV(sheetUrl(DISPUTE_GID), { raw: true }).catch(e => { disputeInfo.error = e.message; return []; }) : Promise.resolve([]),
@@ -2905,12 +2892,12 @@ async function fetchTable(url, need) {
 
 /* =====================================================================
    PHONE / CHAT TEAM SWITCH
-   Every tab is shared; a team column ("DITSC L1 - Phone" / "DITSC L1 - Chat") says who a row belongs to.
+   Every tab is shared; a team column ("DITSC L1 English - Phone" / "DITSC L1 English - Chat") says who a row belongs to.
    A row without a team column takes the team of that agent in the roster. Anyone not found counts as Phone.
    The loaders keep the full data in RAW and applyTeamFilter() puts only the chosen team into the working lists.
    The Weekly report always builds from both teams.
    ===================================================================== */
-const TEAM_LABEL = { Phone: 'DITSC L1 - Phone', Chat: 'DITSC L1 - Chat' };
+const TEAM_LABEL = { Phone: 'DITSC L1 English - Phone', Chat: 'DITSC L1 English - Chat' };
 const TEAM_KEYS = ['team', 'teamname', 'skill', 'lob', 'lineofbusiness', 'queue', 'campaign', 'department'];
 const teamOfText = v => { const t = String(v ?? '').trim(); return !t ? '' : /chat/i.test(t) ? 'Chat' : /phone|voice/i.test(t) ? 'Phone' : ''; };
 const rowTeamRaw = r => { for (const k of Object.keys(r || {})) if (TEAM_KEYS.includes(daKey(k))) { const t = teamOfText(r[k]); if (t) return t; } return ''; };
@@ -2988,7 +2975,7 @@ function syncTeamButtons() {
   document.querySelectorAll('.team-seg button').forEach(b => { const on = b.dataset.team === curTeam; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const l = $('teamLbl'); if (l) l.textContent = TEAM_LABEL[curTeam] || '';
   const st = $('teamSubtitle'); if (st) st.textContent = curTeam;
-  document.title = 'DITSC L1 - ' + curTeam + ' Dashboard';
+  document.title = 'DITSC L1 English - ' + curTeam + ' Dashboard';
 }
 function setTeam(t) {
   if (t === curTeam) return;
@@ -4341,7 +4328,7 @@ function buildDailyOverview() {
     card('👥 Scheduled', sets.scheduled.length, '#0d6efd', bySup(sets.scheduled)) +
     card('✅ Present', sets.present.length, '#28a745', bySup(sets.present)) +
     card('📋 Leave', sets.leave.length, '#17a2b8', bySup(sets.leave)) +
-    card('🚫 Called Off', sets.absent.length, '#dc3545', bySup(sets.absent)) +
+    card('🚫 Absenteeism', sets.absent.length, '#dc3545', bySup(sets.absent)) +
     card('📉 Lowest Coverage', slotText(low), (fcMin() > 0 && low.available < fcMin()) ? '#dc3545' : '#ff9800').replace('class="value"', '') +
     card('📈 Highest Coverage', slotText(high), '#6f42c1').replace('class="value"', '');
 }
@@ -6753,9 +6740,6 @@ function attendanceBase(r, date, today, idx) {
 }
 
 /* Adds minutes missed, hours expected and hours worked to each day */
-/* Lite dashboard: attendance comes from the Called Off tab only. A scheduled day is Present unless the agent has a record there (called off, NCNS, late / left early);
-   the LOLI log-in / log-out data is not used (no lateness, short hours or automatic NCNS from log-ins). Set to false to use the log-in data again. */
-const NO_LOGIN_TIMES = true;
 function attendanceFor(r, date, today, idx, leeway = 0) {      // leeway = minutes late that are forgiven (only the Attendance tracker tab passes it)
   const x = attendanceBase(r, date, today, idx);
   const half = !['leave', 'off'].includes(x.kind) ? halfFor(r.Name, date, x.shift) : null;      // half-day PTO: only the other half is expected
@@ -6772,7 +6756,7 @@ function attendanceFor(r, date, today, idx, leeway = 0) {      // leeway = minut
   /* Actual log-in / log-out from the LOLI Actual tab (a supervisor-submitted time entry still takes priority) */
   const p0 = parseShift(eShift);
   /* A submitted time entry only needs the LOLI Actual sheet when it is missing a log-in or a log-out: the missing side is filled from the sheet */
-  const eligible = !NO_LOGIN_TIMES && !(x.inTime && x.outTime) && p0 && ['present', 'upcoming', 'partial'].includes(x.kind);
+  const eligible = !(x.inTime && x.outTime) && p0 && ['present', 'upcoming', 'partial'].includes(x.kind);
   const loli = eligible ? loliFor(r, date, eShift) : null;
   const dsp = eligible ? disputeIdx.get(normName(r.Name) + '|' + date) : null;    // supervisor dispute replaces the actual time
   const formIn = x.inTime ? parseClock(x.inTime) : null, formOut = x.outTime ? parseClock(x.outTime) : null;
@@ -6859,7 +6843,7 @@ function attendanceFor(r, date, today, idx, leeway = 0) {      // leeway = minut
 
   /* Auto NCNS: the shift is over, the agent was expected to work (not OFF / leave / called off) and the LOLI Actual sheet
      has rows for a LATER date (data pulled in past this day) but holds no log-in for this day. The sheet's last date and anything after it stay Present. */
-  if (!NO_LOGIN_TIMES && x.kind === 'present' && !act && !rec && p0 && loliInfo.lastDate && date >= NCNS_AUTO_FROM && date < loliInfo.lastDate
+  if (x.kind === 'present' && !act && !rec && p0 && loliInfo.lastDate && date >= NCNS_AUTO_FROM && date < loliInfo.lastDate
       && loliInfo.names && loliInfo.names.has(normName(r.Name)) && !loliFor(r, date, eShift)) {
     const t = matchType(ATT_TYPES, 'NCNS', ATT_OTHER);
     Object.assign(x, { kind: 'absent', text: t.label, code: t.code, icon: t.icon, reason: 'NCNS (no log-in in LOLI Actual)', autoNcns: true });
@@ -7286,6 +7270,7 @@ function buildAgentSummary() {
   const totals = D.agents.map(x => sumRoll(x, selYm).total).filter(v => v != null).sort((p, q) => q - p);
   const rank = me.total != null ? totals.findIndex(v => v <= me.total) + 1 : null;
   const cards =
+    cardC('🏆 Stack rank', rank ? '#' + rank : '—', bc(bandOf('total', me.total)), me.total != null ? `${me.total.toFixed(1)} pts · of ${totals.length} agents` : 'No stack ranking data', 'Performance Stack Ranking position by total points, averaged over the months (green 85+, amber 60-84)') +
     cardC('📅 Attendance', pc(me.pct), bc(bandOf('att', me.pct)), `${me.w.toFixed(1)} / ${me.e.toFixed(1)} hrs`, 'Hours worked ÷ hours expected (green 95%+, amber 91-94.9%, red below 91%)') +
     cardC('✅ QA audits', pc(me.qa), bc(bandOf('qa', me.qa)), `${me.qn} audit${me.qn === 1 ? '' : 's'}`, 'Average QA score of all the audits in the period (green 95%+, amber 85-94.9%)') +
     scCard('Working Rate', '💼 Working rate') +
@@ -7328,10 +7313,12 @@ function buildAgentSummary() {
     <div class="stats sum-cards five" style="margin-bottom:16px">${cards}</div>
     <h3 class="sum-h" style="margin-top:16px">Quality assurance</h3>
     <div class="panel"><div class="schedule-container" id="agSumQaBox">${agSumQaHtml()}</div></div>
+    <h3 class="sum-h">Overall Metric Scorecard</h3>
+    <div class="panel"><div class="schedule-container">${scores}</div></div>
     <h3 class="sum-h" style="margin-top:16px">Misroutes</h3>
     <div class="panel"><div class="schedule-container">${agSumMisHtml(a, selYm)}</div></div>
-    <h3 class="sum-h" style="margin-top:16px">Overall Metric Scorecard</h3>
-    <div class="panel"><div class="schedule-container">${scores}</div></div>
+    <h3 class="sum-h" style="margin-top:16px">Performance stack ranking</h3>
+    <div class="panel"><div class="schedule-container">${stack}</div></div>
     <div class="trk-legend" style="margin-top:12px"><span class="trk-chip st-present">Green: target met</span><span class="trk-chip st-partial">Amber: just below</span><span class="trk-chip st-absent">Red: well below</span></div>`;
 }
 
@@ -7393,7 +7380,7 @@ function trackerGridHtml(rows, monthOf, days, today) {
       <td class="trk-sum" title="Called off / NCNS">${team.c.absent}</td>
       <td class="trk-sum" title="Leave">${team.c.leave}${halfTxt(team.c)}</td>
       <td class="trk-sum${trackerBand(team.c.pct)}" title="Team hours worked / hours expected">${trackerPct(team.c)}</td>
-      ${NO_LOGIN_TIMES ? '' : `<td class="trk-sum" title="Team total short hours (h:mm)">${trackerShort(team.c)}</td>`}
+      <td class="trk-sum" title="Team total short hours (h:mm)">${trackerShort(team.c)}</td>
       <td colspan="${days.length}"></td></tr>`;
 
   const body = rows.map(r => {
@@ -7408,12 +7395,12 @@ function trackerGridHtml(rows, monthOf, days, today) {
       <td class="trk-sum" title="Called off / NCNS">${c.absent}</td>
       <td class="trk-sum" title="Leave">${c.leave}${halfTxt(c)}</td>
       <td class="trk-sum${trackerBand(c.pct)}" title="Hours worked / hours expected (green 95%+, amber 91-94.9%, red below 91%)">${trackerPct(c)}</td>
-      ${NO_LOGIN_TIMES ? '' : `<td class="trk-sum" title="Total short hours: time logged out during the shift (h:mm)">${trackerShort(c)}</td>`}
+      <td class="trk-sum" title="Total short hours: time logged out during the shift (h:mm)">${trackerShort(c)}</td>
       ${cells}</tr>`;
   }).join('');
 
   return `<div class="panel"><div class="schedule-container"><table class="nosort trk-grid">
-    <thead><tr><th>👤 Agent</th><th title="Usual shift for the month (EST). 🔁 = shift changes during the month">🕒 Shift (EST)</th><th title="Expected days">Exp</th><th title="Present">✔</th><th title="Late / Left early">◐</th><th title="Called off / NCNS">✖</th><th title="Leave">🌴</th><th class="sortable" onclick="toggleTrackerPctSort()" title="Click to sort by attendance % (lowest first, highest first, then by name)">%${sortArrow}</th>${NO_LOGIN_TIMES ? '' : '<th title="Total short hours: time logged out during the shift (h:mm)">⏱ Short</th>'}${head}</tr></thead>
+    <thead><tr><th>👤 Agent</th><th title="Usual shift for the month (EST). 🔁 = shift changes during the month">🕒 Shift (EST)</th><th title="Expected days">Exp</th><th title="Present">✔</th><th title="Late / Left early">◐</th><th title="Called off / NCNS">✖</th><th title="Leave">🌴</th><th class="sortable" onclick="toggleTrackerPctSort()" title="Click to sort by attendance % (lowest first, highest first, then by name)">%${sortArrow}</th><th title="Total short hours: time logged out during the shift (h:mm)">⏱ Short</th>${head}</tr></thead>
     <tbody>${totalRow}${body}</tbody></table></div></div>`;
 }
 
@@ -7643,7 +7630,7 @@ function buildWeeklyReportInner() {
   const col = (k, v) => v == null ? '#6b7280' : BAND_COL[bandOf(k, v)];
   const val = (k, v, f) => v == null ? '—' : `<b style="color:${col(k, v)}">${f(v)}</b>`;
   const pct1 = v => v.toFixed(1) + '%';
-  const head = title => `<div class="wr-head"><div><small>DITSC L1 (Phone &amp; Chat) · Weekly report</small><h2>${esc(title)}</h2></div><div class="wr-week">${esc(rangeLbl)}</div></div>`;
+  const head = title => `<div class="wr-head"><div><small>DITSC L1 English (Phone &amp; Chat) · Weekly report</small><h2>${esc(title)}</h2></div><div class="wr-week">${esc(rangeLbl)}</div></div>`;
   const slide = (title, body) => `<section class="wr-slide" data-title="${esc(title)}">${head(title)}${body}</section>`;
   const table = (cols, rowsHtml) => `<div class="schedule-container" style="height:auto;max-height:none"><table class="nosort"><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
   const LATE_COL = '#f59e0b';
@@ -7743,7 +7730,7 @@ function buildWeeklyReportInner() {
   const S = [];
   S.push(`<section class="wr-slide wr-cover" data-title="${esc(opsTitle)}">
     <div class="wr-circles" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i></div>
-    <div class="wr-cover-txt"><small>DITSC L1 (Phone &amp; Chat)</small><h1>${esc(opsTitle)}</h1>
+    <div class="wr-cover-txt"><small>DITSC L1 English (Phone &amp; Chat)</small><h1>${esc(opsTitle)}</h1>
       <p>${esc(rangeLbl)}</p><p>Attendance · Calls &amp; Chats · AHT · Call Drivers · Quality Assurance</p></div></section>`);
 
   S.push(slide('Attendance this ' + U[0],
@@ -8109,15 +8096,7 @@ function ssMonthPoint(tym, rows, idx, today) {
       const v = metricVal(r[I.total]); if (typeof v === 'number') tots.push(v);
     });
   }
-  /* Working rate and Compliance: average of the agents' figures for the month; Misroutes: added up (same as the headline cards) - all from the Overall Metric Scorecard */
-  const mKeys = mcsHeads.map(mcsKey);
-  const mcsM = (name, add) => {
-    const i = agsumFindCol(name, mKeys);
-    if (i < 0 || mcsI.agent < 0 || mcsI.month < 0) return null;
-    const nums = mcsRows.filter(r => ssMonthMatches(r[mcsI.month], tym) && names.has(normName(r[mcsI.agent]))).map(r => metricVal(r[i])).filter(v => typeof v === 'number');
-    return nums.length ? nums.reduce((t, v) => t + v, 0) / (add ? 1 : nums.length) : null;
-  };
-  return { ym: tym, att: he ? hw / he * 100 : null, qa: ssAvg(qs), total: ssAvg(tots), wr: mcsM('Working Rate'), cp: mcsM('Compliance'), mis: mcsM('Misroutes', true) };
+  return { ym: tym, att: he ? hw / he * 100 : null, qa: ssAvg(qs), total: ssAvg(tots) };
 }
 
 /* =====================================================================
@@ -8901,10 +8880,8 @@ function buildScoreSummary() {
     .filter(r => !q || up(r.Name).includes(q))
     .map(r => {
       const info = days.map(d => attendanceFor(r, d, today, idx)), c = trackerSummary(info);
-      /* Present = a scheduled day (shift over) with no record in the Called Off list; no log-in / log-out time is used */
-      const pb = days.map(d => attendanceBase(r, d, today, idx)), presOf = pb.filter(x => ['present', 'partial', 'absent'].includes(x.kind)).length, pres = pb.filter(x => x.kind === 'present').length;
       const qs = qaBy.get(normName(r.Name)) || [], total = totalBy.has(normName(r.Name)) ? totalBy.get(normName(r.Name)) : null;
-      return { name: r.Name, sup: r.Supervisor || 'Unassigned', c, pres, presOf, presPct: presOf ? pres / presOf * 100 : null, att: c.pct, present: c.present, partial: c.partial, absent: c.absent, leave: c.leave, qa: ssAvg(qs), audits: qs.length, qsList: qs, total, rank: rankOf(total) };
+      return { name: r.Name, sup: r.Supervisor || 'Unassigned', c, att: c.pct, present: c.present, partial: c.partial, absent: c.absent, leave: c.leave, qa: ssAvg(qs), audits: qs.length, qsList: qs, total, rank: rankOf(total) };
     });
 
   /* Range banner + headline cards (same cards as the agent file's Overview > Summary) */
@@ -8961,7 +8938,8 @@ function buildScoreSummary() {
   };
   $('ssStars').innerHTML =
     star('⭐ Highest QA', data.filter(a => a.qa != null), 'qa', 'audits', a => ssFmt(a.qa)) +
-    star('✅ Best attendance (Present)', data.filter(a => a.presPct != null), 'presPct', 'presOf', a => `${ssFmt(a.presPct)} · ${a.pres}/${a.presOf} days`);
+    star('📊 Best attendance', data.filter(a => a.att != null).map(a => ({ ...a, hw: a.c.hoursWorked })), 'att', 'hw', a => ssFmt(a.att)) +
+    star('🏆 Highest Stack Ranking total', data.filter(a => a.total != null), 'total', null, a => ssFmt(a.total, 1, ' pts'));
 
   /* Coaching flags: below the green target on Attendance (95%) and QA (95%) - Stack Ranking is not part of coaching */
   data.forEach(a => {
@@ -8986,7 +8964,7 @@ function buildScoreSummary() {
   ssBuildFullTables(selYms, sup, q);
 
   /* Monthly trend: every month of the picked year so far (supervisor filter applies; cached because it covers many months) */
-  const ckey = [estData.length, qaList.length, metricRows.length, mcsRows.length, loliInfo.rows, ptoAllList.length, calledOffList.length, attTimeList.length].join('|');
+  const ckey = [estData.length, qaList.length, metricRows.length, loliInfo.rows, ptoAllList.length, calledOffList.length, attTimeList.length].join('|');
   if (ssTrendCache.key !== ckey) { ssTrendCache.key = ckey; ssTrendCache.map.clear(); }
   const lastMo = y === estNow().getFullYear() ? estNow().getMonth() + 1 : 12, pts = [];
   for (let mo = 1; mo <= lastMo; mo++) {
@@ -8995,24 +8973,22 @@ function buildScoreSummary() {
     pts.push(ssTrendCache.map.get(ck));
   }
   const ssSet = ssSel;
-  const shownPts = pts.filter(p => p.att != null || p.qa != null || p.wr != null || p.cp != null || p.mis != null);
-  const bars = (key, color, unit, count) => {      // count = true: a plain number (Misroutes) scaled from 0 up to its highest month, not a % out of 100
+  const shownPts = pts.filter(p => p.att != null || p.qa != null || p.total != null);
+  const bars = (key, color, unit) => {
     const vals = shownPts.map(p => p[key]).filter(v => v != null);
     if (!vals.length) return '<div class="empty" style="--c:#6c757d">No data yet</div>';
-    const lo = count ? 0 : Math.max(0, Math.floor((Math.min(...vals) - 5) / 5) * 5), hi = count ? (Math.max(...vals) * 1.15 || 1) : 100;
+    const lo = Math.max(0, Math.floor((Math.min(...vals) - 5) / 5) * 5), hi = 100;
     return '<div class="bars">' + shownPts.map(p => {
       const v = p[key], h = v == null ? 0 : Math.max(2, (v - lo) / (hi - lo) * 100);
-      return `<div class="bar-col"><div class="bar-val">${v == null ? '—' : count ? +v.toFixed(2) : v.toFixed(1)}</div>
+      return `<div class="bar-col"><div class="bar-val">${v == null ? '—' : v.toFixed(1)}</div>
         <div class="bar-area"><div class="bar-fill" style="height:${h}%;background:${color};${ssSet.has(p.ym) ? 'outline:2px solid var(--ink);outline-offset:1px' : ''}"></div></div>
         <div class="bar-lbl" style="${ssSet.has(p.ym) ? 'font-weight:800;color:var(--ink)' : ''}">${ssMonShort(p.ym)}</div></div>`;
-    }).join('') + `</div><div class="bar-axis">Scale ${lo} - ${count ? +hi.toFixed(1) : hi}${unit} · outlined bar = month(s) picked</div>`;
+    }).join('') + `</div><div class="bar-axis">Scale ${lo} - ${hi}${unit} · outlined bar = month(s) picked</div>`;
   };
   $('ssTrend').innerHTML =
     `<div class="panel"><h3>📊 Attendance %</h3>${bars('att', '#1e88e5', '%')}</div>` +
     `<div class="panel"><h3>⭐ QA score %</h3>${bars('qa', '#17a2b8', '%')}</div>` +
-    `<div class="panel"><h3>💼 Working rate %</h3>${bars('wr', '#28a745', '%')}</div>` +
-    `<div class="panel"><h3>📋 Compliance %</h3>${bars('cp', '#7e57c2', '%')}</div>` +
-    `<div class="panel"><h3>🔀 Misroutes</h3>${bars('mis', '#e53935', '', true)}</div>`;
+    `<div class="panel"><h3>🏆 Avg Stack Ranking total</h3>${bars('total', '#28a745', '')}</div>`;
 
   /* Current-month scorecard: always this month, whatever months are ticked above */
   buildSsCurrent(rosterUnder(sup, today), q, idx, today);   // current month: TL as of today
