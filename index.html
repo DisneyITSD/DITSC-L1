@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DITSC L1 English - Phone Dashboard</title>
+<title>DITSC L1 - Dashboard</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://docs.google.com" crossorigin>
@@ -1335,7 +1335,7 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
 <aside class="side">
   <div class="brand" title="One Team. One Goal. Endless Magic.">
     <img src="logo.gif" class="logo" alt="Logo" onerror="this.style.display='none'">
-    <div><div class="title">DITSC L1 English</div><div class="subtitle" id="teamSubtitle">Phone</div></div>
+    <div><div class="title">DITSC L1</div><div class="subtitle" id="teamSubtitle">Phone</div></div>
   </div>
   <nav class="tabs" aria-label="Main">
     <div class="nav-group" data-group="Overview">
@@ -2876,12 +2876,12 @@ async function fetchTable(url, need) {
 
 /* =====================================================================
    PHONE / CHAT TEAM SWITCH
-   Every tab is shared; a team column ("DITSC L1 English - Phone" / "DITSC L1 English - Chat") says who a row belongs to.
+   Every tab is shared; a team column ("DITSC L1 - Phone" / "DITSC L1 - Chat") says who a row belongs to.
    A row without a team column takes the team of that agent in the roster. Anyone not found counts as Phone.
    The loaders keep the full data in RAW and applyTeamFilter() puts only the chosen team into the working lists.
    The Weekly report always builds from both teams.
    ===================================================================== */
-const TEAM_LABEL = { Phone: 'DITSC L1 English - Phone', Chat: 'DITSC L1 English - Chat' };
+const TEAM_LABEL = { Phone: 'DITSC L1 - Phone', Chat: 'DITSC L1 - Chat' };
 const TEAM_KEYS = ['team', 'teamname', 'skill', 'lob', 'lineofbusiness', 'queue', 'campaign', 'department'];
 const teamOfText = v => { const t = String(v ?? '').trim(); return !t ? '' : /chat/i.test(t) ? 'Chat' : /phone|voice/i.test(t) ? 'Phone' : ''; };
 const rowTeamRaw = r => { for (const k of Object.keys(r || {})) if (TEAM_KEYS.includes(daKey(k))) { const t = teamOfText(r[k]); if (t) return t; } return ''; };
@@ -2959,7 +2959,7 @@ function syncTeamButtons() {
   document.querySelectorAll('.team-seg button').forEach(b => { const on = b.dataset.team === curTeam; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const l = $('teamLbl'); if (l) l.textContent = TEAM_LABEL[curTeam] || '';
   const st = $('teamSubtitle'); if (st) st.textContent = curTeam;
-  document.title = 'DITSC L1 English - ' + curTeam + ' Dashboard';
+  document.title = 'DITSC L1 - ' + curTeam + ' Dashboard';
 }
 function setTeam(t) {
   if (t === curTeam) return;
@@ -7426,7 +7426,7 @@ function buildWeeklyReportInner() {
   const col = (k, v) => v == null ? '#6b7280' : BAND_COL[bandOf(k, v)];
   const val = (k, v, f) => v == null ? '—' : `<b style="color:${col(k, v)}">${f(v)}</b>`;
   const pct1 = v => v.toFixed(1) + '%';
-  const head = title => `<div class="wr-head"><div><small>DITSC L1 English (Phone &amp; Chat) · Weekly report</small><h2>${esc(title)}</h2></div><div class="wr-week">${esc(rangeLbl)}</div></div>`;
+  const head = title => `<div class="wr-head"><div><small>DITSC L1 (Phone &amp; Chat) · Weekly report</small><h2>${esc(title)}</h2></div><div class="wr-week">${esc(rangeLbl)}</div></div>`;
   const slide = (title, body) => `<section class="wr-slide" data-title="${esc(title)}">${head(title)}${body}</section>`;
   const table = (cols, rowsHtml) => `<div class="schedule-container" style="height:auto;max-height:none"><table class="nosort"><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
   const LATE_COL = '#f59e0b';
@@ -7526,7 +7526,7 @@ function buildWeeklyReportInner() {
   const S = [];
   S.push(`<section class="wr-slide wr-cover" data-title="${esc(opsTitle)}">
     <div class="wr-circles" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i></div>
-    <div class="wr-cover-txt"><small>DITSC L1 English (Phone &amp; Chat)</small><h1>${esc(opsTitle)}</h1>
+    <div class="wr-cover-txt"><small>DITSC L1 (Phone &amp; Chat)</small><h1>${esc(opsTitle)}</h1>
       <p>${esc(rangeLbl)}</p><p>Attendance · Calls &amp; Chats · AHT · Call Drivers · Quality Assurance</p></div></section>`);
 
   S.push(slide('Attendance this ' + U[0],
