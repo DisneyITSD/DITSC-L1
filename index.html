@@ -4022,7 +4022,8 @@ function runLookupRaw() {
     const ex = w.find(x => normName(x.name) === k);
     if (ex) { if (!ex.ot) { ex.ot = true; otN++; } return; }
     if (pto.some(x => normName(x.name) === k) || calledOff.some(x => normName(x.name) === k)) return;
-    w.push({ name: r0 ? r0.Name : o.name, sup, type: 'working', ot: true }); otN++;
+    const ti = txAt(o.name, txDay(date, mins));
+    w.push({ name: r0 ? r0.Name : o.name, sup, type: 'working', ot: true, tx: ti && ti.to === curTeam ? ti.from : '' }); otN++;
   });
 
   const total = w.length + pto.length + calledOff.length;
