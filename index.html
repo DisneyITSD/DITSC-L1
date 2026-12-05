@@ -3804,7 +3804,7 @@ const otSecs = v => {
   const s = utSecs(v); if (s != null) return s;
   const t = clean(v); return /^\d+(\.\d+)?$/.test(t) ? Math.round(parseFloat(t) * 3600) : null;      // "2:00:00" or a plain number of hours
 };
-function otRows() {
+function otRows(incTx) {
   const rows = otRaw;
   const h = rows.findIndex(r => r.some(x => /agent/i.test(clean(x))) && r.some(x => /date/i.test(clean(x)))
                               && r.some(x => /\bot\b|overtime/i.test(clean(x))));
@@ -3815,7 +3815,7 @@ function otRows() {
   rows.slice(h + 1).forEach(r => {
     const name = clean(r[c.name]), date = parseLoliDate(r[c.date]);
     if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
-    if (curTeam !== 'All' && (teamIdx.get(normName(name)) || 'Phone') !== curTeam) return;
+    if (curTeam !== 'All' && (teamIdx.get(normName(name)) || 'Phone') !== curTeam && !(incTx && txAll().by.has(normName(name)))) return;   // incTx: keep transferred agents, the caller checks their team at that minute
     const s = c.start >= 0 ? parseLoliClock(r[c.start]) : null, e = c.end >= 0 ? parseLoliClock(r[c.end]) : null;
     let secs = c.hrs >= 0 ? otSecs(r[c.hrs]) : null;
     if (secs == null && s != null && e != null) secs = ((e - s + 1440) % 1440) * 60;
@@ -3856,13 +3856,13 @@ function otCalHtml(map, name, date, ph) {
 /* Agents whose overtime is running at the selected time */
 function otActiveNow(date, mins) {
   const nowAbs = otDayNum(date) * 1440 + mins, out = [];
-  otRows().forEach(o => { const w = otWindow(o); if (w && w.startAbs <= nowAbs && nowAbs < w.endAbs) out.push(o); });
+  otRows(true).forEach(o => { const w = otWindow(o); if (w && w.startAbs <= nowAbs && nowAbs < w.endAbs && inTeamAt(o.name, nowAbs)) out.push(o); });
   return out;
 }
 /* Dashboard: who is on overtime at the selected time, and who starts within 2 hours */
 function renderOvertimeNow(date, mins, supFilter) {
   const panel = $('otPanel'); if (!panel) return;
-  const all = otRows();
+  const all = otRows(true);
   panel.style.display = all.length ? '' : 'none';        // hidden until the "Overtime" tab has rows
   if (!all.length) return;
   const nowAbs = otDayNum(date) * 1440 + mins;
@@ -3875,8 +3875,8 @@ function renderOvertimeNow(date, mins, supFilter) {
     const dur = Math.round(o.secs / 60);
     const item = { name: o.name, sup, type: o.type, hrs: fmtHrs(o.secs / 3600), start: w.startAbs,
                    time: formatTimeRange(toHHMM(o.start), dur), ph: phRange(addDays(o.date, w.off), o.start, dur) };
-    if (w.startAbs <= nowAbs && nowAbs < w.endAbs) on.push(item);
-    else if (w.startAbs > nowAbs && w.startAbs <= nowAbs + 120) soon.push(item);
+    if (w.startAbs <= nowAbs && nowAbs < w.endAbs) { if (inTeamAt(o.name, nowAbs)) on.push(item); }
+    else if (w.startAbs > nowAbs && w.startAbs <= nowAbs + 120 && inTeamAt(o.name, w.startAbs)) soon.push(item);
   });
   const li = x => `<li><strong>${esc(x.name)}</strong> <small>· ${esc([x.type, x.hrs + ' hrs'].filter(Boolean).join(' · '))}</small><br><small>${x.time} EST</small>${phLine(x.ph)}</li>`;
   on.sort((a, b) => a.name.localeCompare(b.name)); soon.sort((a, b) => a.start - b.start || a.name.localeCompare(b.name));
