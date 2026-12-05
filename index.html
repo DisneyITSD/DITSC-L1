@@ -112,6 +112,7 @@ a.tab-btn{display:inline-block;padding:8px 12px;border-radius:8px;text-decoratio
 #workingList,#breakList,#lunchList,#ptoList,#calledOffList{max-height:none;overflow:visible;height:auto}
 #workingList{border-left:3px solid var(--green);padding-top:6px}
 #workingList li{padding:4px 3px;font-size:14px;line-height:1.35}
+.ot-badge{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;background:#7c3aed;color:#fff;font-size:10px;font-weight:700;line-height:16px;vertical-align:middle}
 #workingList li.break{background:#fff3cd;color:#b26a00;border-left:0;padding-left:3px}
 #workingList li.lunch{background:#f8d7da;color:#a71d2a;border-left:0;padding-left:3px}
 #breakList li,#lunchList li{padding:4px 3px;font-size:14px;line-height:1.35}
@@ -3838,6 +3839,12 @@ function otCalHtml(map, name, date, ph) {
   }).join('');
   return `<div class="cal-ot"><div><span>⏱ Overtime</span><b>${fmtHrs(o.secs / 3600)}</b></div>${lines}</div>`;
 }
+/* Agents whose overtime is running at the selected time */
+function otActiveNow(date, mins) {
+  const nowAbs = otDayNum(date) * 1440 + mins, out = [];
+  otRows().forEach(o => { const w = otWindow(o); if (w && w.startAbs <= nowAbs && nowAbs < w.endAbs) out.push(o); });
+  return out;
+}
 /* Dashboard: who is on overtime at the selected time, and who starts within 2 hours */
 function renderOvertimeNow(date, mins, supFilter) {
   const panel = $('otPanel'); if (!panel) return;
@@ -3916,18 +3923,30 @@ function runLookup() {
     if (st === 'Lunch') l.push({ name: r.Name, sup: r.Supervisor, time: formatTimeRange(r['Lunch'], 60), ph: phRange(date, tm(r['Lunch']), 60) });
   });
 
+  /* Agents on overtime right now count as Working, with an OT badge in the list (OT is only shown here, nothing else changes) */
+  let otN = 0;
+  otActiveNow(date, mins).forEach(o => {
+    const k = normName(o.name), r0 = estData.find(x => normName(x.Name) === k), sup = r0 ? (r0.Supervisor || '') : '';
+    if (supFilter !== ALL && sup !== supFilter) return;
+    const ex = w.find(x => normName(x.name) === k);
+    if (ex) { if (!ex.ot) { ex.ot = true; otN++; } return; }
+    if (pto.some(x => normName(x.name) === k) || calledOff.some(x => normName(x.name) === k)) return;
+    w.push({ name: r0 ? r0.Name : o.name, sup, type: 'working', ot: true }); otN++;
+  });
+
   const total = w.length + pto.length + calledOff.length;
   const pct = n => (total ? ((n / total) * 100).toFixed(1) : 0) + '% of team';
   [['workingCount', 'staffingPercent', w.length], ['breakCount', 'breakPercent', b.length],
    ['lunchCount', 'lunchPercent', l.length], ['ptoCount', 'ptoPercent', pto.length],
    ['calledOffCount', 'attendancePercent', calledOff.length]]
     .forEach(([countId, pctId, n]) => { $(countId).textContent = n; $(pctId).textContent = pct(n); });
+  if (otN) $('staffingPercent').textContent += ` · ⏱ ${otN} on OT`;
 
   const order = { working: 1, break: 2, lunch: 3 };
   w.sort((x, y) => order[x.type] - order[y.type] || x.name.localeCompare(y.name));
   currentWorkingAgents = w.map(x => up(x.name));
 
-  $('workingList').innerHTML = bySup(w, x => `<li class="${x.type}">${esc(x.name)}</li>`);
+  $('workingList').innerHTML = bySup(w, x => `<li class="${x.type}">${esc(x.name)}${x.ot ? ' <span class="ot-badge" title="On overtime">OT</span>' : ''}</li>`);
   $('breakList').innerHTML = b.length ? b.map(x => nameTimeItem('break', x)).join('') : emptyItem('#ff9800', '☕ No ongoing breaks');
   $('lunchList').innerHTML = l.length ? l.map(x => nameTimeItem('lunch', x)).join('') : emptyItem('#dc3545', '🍽️ No ongoing lunches');
   $('upcomingBreakList').innerHTML = upBreaks.length ? upBreaks.map(x => nameTimeItem('', x)).join('') : emptyItem('#ff9800', '☕ No upcoming breaks');
