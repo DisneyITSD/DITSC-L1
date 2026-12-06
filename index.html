@@ -114,6 +114,8 @@ a.tab-btn{display:inline-block;padding:8px 12px;border-radius:8px;text-decoratio
 #workingList li{padding:4px 3px;font-size:14px;line-height:1.35}
 .cal-tx{display:flex;flex-direction:column;gap:1px;margin-top:3px;padding:3px 5px;border-radius:5px;background:rgba(13,110,253,.12);border:1px solid rgba(13,110,253,.35);font-size:10.5px}
 .cal-tx small{font-size:10px;opacity:.9;white-space:normal}
+.cal-sh{display:flex;flex-direction:column;gap:1px;margin-top:3px;padding:3px 5px;border-radius:5px;background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.4);font-size:10.5px;font-weight:600}
+.cal-sh small{font-size:10px;font-weight:400;opacity:.9;white-space:normal}
 .tx-badge{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;background:#0d6efd;color:#fff;font-size:10px;font-weight:700;line-height:16px;vertical-align:middle}
 .ot-badge{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;background:#7c3aed;color:#fff;font-size:10px;font-weight:700;line-height:16px;vertical-align:middle}
 #workingList li.break{background:#fff3cd;color:#b26a00;border-left:0;padding-left:3px}
@@ -1512,7 +1514,7 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
 
 <!-- ============ COVERAGE FORECAST ============ -->
 <section class="tab-panel" id="forecastTab" hidden>
-  <div class="view-hint">📊 Full-day staffing by 30-minute interval: expected vs actual agents for the chosen date.<br>An interval turns red when the actual count is below the minimum, or below expected by the gap you set.<br>Change both numbers above.</div>
+  <div class="view-hint">📊 Full-day staffing by 30-minute interval: expected vs actual agents for the chosen date.<br>An interval turns red when the actual count is below the minimum, or below expected by the gap you set.<br>Actual includes agents on overtime (shown as "incl. N OT"); Expected is the regular schedule only.<br>Change both numbers above.</div>
   <div class="controls">
     <input type="date" id="forecastDate">
     <label style="display:flex;align-items:center;gap:6px;font-weight:600">🎯 Min agents <input type="number" min="0" class="minTargetInput" id="fcMinInput"></label>
@@ -2259,6 +2261,29 @@ let otRaw = [], otError = '';
 const TX_GID = '1304890786';      // optional: gid of the "Transfers" tab (leave empty to find it by the tab name)
 const TX_URL = TX_GID ? sheetUrl(TX_GID) : `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Transfers')}`;
 let txRaw = [];
+const SH_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Roster History')}`;   // tab: Date | Name | From Skill | To Skill | Note
+let shRaw = [];
+let shCache = { raw: null, by: new Map() };
+function shAll() {      // "Roster History" tab: Date | Name | From Skill | To Skill | Note  ->  Map(normalized name -> [changes])
+  if (shCache.raw === shRaw) return shCache.by;
+  const by = new Map(), src = shRaw;
+  const h = src.findIndex(r => r.some(x => /name/i.test(clean(x))) && r.some(x => /date/i.test(clean(x))) && r.some(x => /to.?(skill|team)/i.test(clean(x))));
+  if (h >= 0) {
+    const f = re => src[h].findIndex(x => re.test(clean(x)));
+    const c = { name: f(/name/i), date: f(/date/i), from: f(/from.?(skill|team)/i), to: f(/to.?(skill|team)/i), note: f(/note/i) };
+    src.slice(h + 1).forEach(r => {
+      const x = { name: clean(r[c.name]), date: parseLoliDate(r[c.date]), from: c.from >= 0 ? teamOfText(r[c.from]) : '', to: teamOfText(r[c.to]), note: c.note >= 0 ? clean(r[c.note]) : '' };
+      if (!x.name || !/^\d{4}-\d{2}-\d{2}$/.test(x.date) || !x.to) return;
+      const k = normName(x.name); if (!by.has(k)) by.set(k, []); by.get(k).push(x);
+    });
+  }
+  shCache = { raw: shRaw, by };
+  return by;
+}
+function shCalHtml(name, date) {      // a box on the day the agent's skill changed
+  return (shAll().get(normName(name)) || []).filter(x => x.date === date).map(x =>
+    `<div class="cal-sh"><div><span>🔀 Skill: ${x.from ? esc(x.from) + ' → ' : '→ '}${esc(x.to)}</span></div>${x.note ? '<small>' + esc(x.note) + '</small>' : ''}</div>`).join('');
+}
 let lbprrRaw = [], loliRaw = [], lbprrError = '';
 /* Log-in / log-out dispute form: paste the Google Form's "embedded" link (…/viewform?embedded=true) and the gid of the
    form's response tab here (see the setup steps shown on the Dispute form page). Empty = feature stays off. */
@@ -2685,6 +2710,7 @@ async function loadAttendance() {
     lbprrRaw = convertRawUnavail(await fetchCSV(LBPRR_URL, { raw: true }).catch(e => { lbprrError = e.message; return []; }));
     otRaw = await fetchCSV(OT_URL, { raw: true }).catch(e => { otError = e.message; return []; });
     txRaw = await fetchCSV(TX_URL, { raw: true }).catch(() => []);
+    shRaw = await fetchCSV(SH_URL, { raw: true }).catch(() => []);
     loadErrors.loli = loliInfo.error ? `Couldn't load the "LOLI Actual" tab (${loliInfo.error}) - check the tab name and sharing`
                     : !loliInfo.rows ? 'The "LOLI Actual" tab was read but no log-in rows were found (' + loliInfo.sample + ') - the tab name may not be matching; set LOLI_GID in the code' : '';
     loadErrors.attendance = '';
@@ -3894,12 +3920,12 @@ function txAll() {
   const h = src.findIndex(r => r.some(x => /name/i.test(clean(x))) && r.some(x => /date/i.test(clean(x))) && r.some(x => /to.?team/i.test(clean(x))));
   if (h >= 0) {
     const f = re => src[h].findIndex(x => re.test(clean(x)));
-    const c = { name: f(/name/i), date: f(/date/i), to: f(/to.?team/i), start: f(/\bstart\b/i), end: f(/\bend\b/i), note: f(/note/i) };
+    const c = { name: f(/name/i), date: f(/date/i), to: f(/to.?team/i), from: f(/from.?team/i), start: f(/\bstart\b/i), end: f(/\bend\b/i), note: f(/note/i) };
     src.slice(h + 1).forEach(r => {
       const name = clean(r[c.name]), date = parseLoliDate(r[c.date]), to = teamOfText(r[c.to]);
       const s = c.start >= 0 ? parseLoliClock(r[c.start]) : null, e = c.end >= 0 ? parseLoliClock(r[c.end]) : null;
       if (!name || !to || !/^\d{4}-\d{2}-\d{2}$/.test(date) || s == null || e == null || s === e) return;
-      const home = teamIdx.get(normName(name)) || 'Phone';
+      const home = (c.from >= 0 && teamOfText(r[c.from])) || teamIdx.get(normName(name)) || 'Phone';   // optional "From Team" column: remembers the home team even if the roster skill changes later
       if (home === to) return;
       const r0 = (RAW.est || estData).find(x => normName(x.Name) === normName(name));
       let off = 0;                                   // after an overnight shift ended (e.g. 7:00 AM) the window is on the next calendar day
@@ -4200,17 +4226,26 @@ function coverageSlotsRaw(date) {
       ...coverageGaps(r, s)
     }))
   }));
+  /* Overtime adds to Actual (not Expected): an agent whose overtime covers the interval counts once, in the team they are on at that minute */
+  const pKeys = new Set(estData.map(r => normName(r.Name)));
+  const otWins = otRows(true).map(o => ({ o, w: otWindow(o) })).filter(x => x.w && pKeys.has(normName(x.o.name))
+    && !recFor(ptoList, x.o.name, x.o.date) && !recFor(calledOffList, x.o.name, x.o.date));
   const slots = [];
   for (let m = 0; m < 1440; m += 30) {
-    let expected = 0, available = 0;
+    let expected = 0, available = 0, ot = 0;
+    const here = new Set(), at = txDay(date, m);
     people.forEach(p => {
       const s = p.shifts.find(x => x.start <= m && m < x.end);
       if (!s) return;
-      if (!inTeamAt(p.name, txDay(date, m))) return;
+      if (!inTeamAt(p.name, at)) return;
       expected++;
-      if (!s.out && !s.gaps.some(([a, b]) => m >= a && m < b)) available++;
+      if (!s.out && !s.gaps.some(([a, b]) => m >= a && m < b)) { available++; here.add(normName(p.name)); }
     });
-    slots.push({ time: toHHMM(m), expected, available });
+    otWins.forEach(({ o, w }) => {
+      const k = normName(o.name);
+      if (w.startAbs <= at && at < w.endAbs && !here.has(k) && inTeamAt(o.name, at)) { here.add(k); available++; ot++; }
+    });
+    slots.push({ time: toHHMM(m), expected, available, ot });
   }
   return slots;
 }
@@ -4364,7 +4399,7 @@ function buildCoverageTimeline() {
       ? 'background:#ffebee;color:#c62828;border:1px solid #e57373;border-left:4px solid #c62828'
       : 'background:transparent;border:1px solid var(--border);border-left:4px solid var(--border)';
     return `<div style="padding:8px 10px;border-radius:8px;${style};font-size:13px">
-      <strong>${fmtAMPM(s.time)}</strong> &nbsp;&nbsp; Expected: <strong>${s.expected}</strong> &nbsp;|&nbsp; Actual: <strong>${s.available}</strong></div>`;
+      <strong>${fmtAMPM(s.time)}</strong> &nbsp;&nbsp; Expected: <strong>${s.expected}</strong> &nbsp;|&nbsp; Actual: <strong>${s.available}</strong>${s.ot ? ` <span style="opacity:.75">(incl. ${s.ot} OT)</span>` : ''}</div>`;
   }).join('');
 
   $('coverageTimelinePanel').innerHTML = `
@@ -4392,25 +4427,33 @@ function phoneSlotsRaw(date, step = 15) {
     });
     return { name: r.Name, shifts, items };
   });
+  /* Overtime: an agent whose overtime covers the interval is on shift and active on phones (counted once, in the team they are on at that minute) */
+  const pKeys = new Set(estData.map(r => normName(r.Name)));
+  const otWins = otRows(true).map(o => ({ o, w: otWindow(o) })).filter(x => x.w && pKeys.has(normName(x.o.name))
+    && !recFor(ptoList, x.o.name, x.o.date) && !recFor(calledOffList, x.o.name, x.o.date));
   const slots = [];
   for (let m = 0; m < 1440; m += step) {
     let expected = 0, onShift = 0;
-    const br = [], lu = [], lx = [], away = new Set();
+    const br = [], lu = [], lx = [], away = new Set(), otNames = [], here = new Set(), at = txDay(date, m);
     people.forEach(p => {
       const s = p.shifts.find(x => x.start <= m && m < x.end);
       if (!s) return;
-      if (!inTeamAt(p.name, txDay(date, m))) return;
+      if (!inTeamAt(p.name, at)) return;
       expected++;
       if (s.out || s.gaps.some(([a, b]) => m >= a && m < b)) return;      // leave, called off, late or left early
-      onShift++;
+      onShift++; here.add(normName(p.name));
       p.items.filter(i => i.start < m + step && i.end > m).forEach(i => {
         (i.type === 'b' ? br : i.type === 'l' ? lu : lx).push(p.name);
         away.add(p.name);
       });
     });
+    otWins.forEach(({ o, w }) => {
+      const k = normName(o.name);
+      if (w.startAbs <= at && at < w.endAbs && !here.has(k) && inTeamAt(o.name, at)) { here.add(k); onShift++; otNames.push(o.name); }
+    });
     const byName = (a, b) => a.localeCompare(b);
     slots.push({ time: toHHMM(m), expected, onShift, br: br.sort(byName), lu: lu.sort(byName), lx: lx.sort(byName),
-                 away: away.size, active: onShift - away.size });
+                 away: away.size, active: onShift - away.size, ot: otNames.length, otNames: otNames.sort(byName) });
   }
   return slots;
 }
@@ -4577,16 +4620,16 @@ function buildPhoneCoverage() {
   const cells = slots.map(s => {
     const cls = !s.onShift ? 'lc-0' : isLow(s) ? 'pc-low' : 'pc-ok';
     const away = [s.br.length ? `☕ ${s.br.length}` : '', s.lu.length ? `🍽️ ${s.lu.length}` : '', s.lx.length ? `🍼 ${s.lx.length}` : ''].filter(Boolean).join(' · ');
-    const detail = nameLine('☕', 'Break', s.br) + nameLine('🍽️', 'Lunch', s.lu) + nameLine('🍼', 'Lactation', s.lx);
+    const detail = nameLine('☕', 'Break', s.br) + nameLine('🍽️', 'Lunch', s.lu) + nameLine('🍼', 'Lactation', s.lx) + nameLine('⏱', 'Overtime', s.otNames || []);
     return `<div class="lc-cell pc-cell ${cls}" onclick="this.querySelector('.pc-names')?.toggleAttribute('hidden')">
       <div class="pc-main"><strong>${fmtAMPM(s.time)}</strong><span>📞 <b>${s.active}</b></span></div>
-      <small>On shift ${s.onShift}${away ? ` &nbsp;−&nbsp; ${away}` : ''}${s.expected !== s.onShift ? ` &nbsp;·&nbsp; Expected ${s.expected}` : ''}</small>
+      <small>On shift ${s.onShift}${s.ot ? ` (incl. ${s.ot} OT)` : ''}${away ? ` &nbsp;−&nbsp; ${away}` : ''}${s.expected !== s.onShift ? ` &nbsp;·&nbsp; Expected ${s.expected}` : ''}</small>
       ${detail ? `<small class="pc-names" hidden>${detail}</small>` : ''}</div>`;
   }).join('');
 
   $('phoneCoveragePanel').innerHTML = `
     <h3>📞 Active on Phones${lowCount ? ` <span style="color:#c62828;font-size:14px;font-weight:500">· ⚠️ ${lowCount} interval(s) below the minimum of ${min}</span>` : ''}</h3>
-    <div class="pc-legend"><span>📞 = active on phones</span><span>On shift = working, after leave / absence / late / left early</span><span>☕ break · 🍽️ lunch · 🍼 lactation break</span><span>The view only changes which breaks are listed; 📞 always counts all of them</span></div>
+    <div class="pc-legend"><span>📞 = active on phones</span><span>On shift = working, after leave / absence / late / left early, plus agents on overtime (incl. N OT)</span><span>☕ break · 🍽️ lunch · 🍼 lactation break</span><span>The view only changes which breaks are listed; 📞 always counts all of them</span></div>
     <div class="lc-grid${half ? '' : ' bk-grid'}">${cells}</div>`;
   buildPhoneWeekHeatmap();
 }
@@ -4729,7 +4772,7 @@ function rosterCalendarHtml({ r, cells, est }, today, ph) {
       ${d.missed ? `<div class="cal-note">${esc(missedText(d))}</div>` : ''}
       ${calActualHtml(a, c, ph)}
       ${d.loggedHrs != null ? `<div class="cal-note">⏱ ${fmtHrs(d.loggedHrs)} hrs logged${d.gapMin ? ` · ${fmtHrs(d.gapMin / 60)} logged out` : ''}</div>` : ''}${a.shortDisputed ? '<div class="cal-note">✅ Lost hours dispute approved</div>' : ''}${a.otCovered ? `<div class="cal-note">➕ Extra time after the shift covered ${a.otCovered} min</div>` : ''}${dayPctHtml(a)}
-      ${utCalHtml(utMap, r.Name, c.estDate || c.date)}${otCalHtml(otMap, r.Name, c.estDate || c.date, ph)}${txCalHtml(r.Name, c.estDate || c.date, ph)}
+      ${utCalHtml(utMap, r.Name, c.estDate || c.date)}${otCalHtml(otMap, r.Name, c.estDate || c.date, ph)}${txCalHtml(r.Name, c.estDate || c.date, ph)}${shCalHtml(r.Name, c.estDate || c.date)}
       ${c.shiftChg ? `<div class="cal-note">Was ${isOff(c.base) ? 'OFF' : convertShiftRange(c.base)}</div>` : ''}
       ${c.supChg ? `<div class="cal-note">Supervisor: ${esc(c.sup)}</div>` : ''}
       ${c.note ? `<div class="cal-note">📝 ${esc(c.note)}</div>` : ''}
