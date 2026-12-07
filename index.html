@@ -2274,10 +2274,6 @@ const URLS = {
   metric: sheetUrl(2096143764),            // "metric scorecard" tab (Performance Stack Ranking)
   agentScores: sheetUrl(1351966528),       // "agent" tab (Metric Scorecard: actual scores)
   daily: scheduleUrl(1383082920),          // "Schedule By Date" tab
-  dailyAgent: sheetUrl(2100785679),        // "Daily Agent" tab: Date | Agent Name | Team Name | Inbound Handled | Avg Talk Time
-  callDrivers: sheetUrl(1118528506),       // "Call Drivers" tab: Date | Agent Name | Configuration Item (one row per call)
-  ptoWeekly: sheetUrl(890116302),          // "PTOWEEKLY" tab: Analyst Name | Supervisor | Date (one row = one agent on PTO that day)
-  attPoints: sheetUrl(1957477245)          // "AttendancePoints" tab: Date | Call Out | Left Early | No Call No Show | Running Late | Total (team counts per day)
 };
 const SCHEDULE_TABS = { est: '1891248054', ph: '1520744940' };
 const tabLabel = gid => `gid ${gid}`;
@@ -2785,7 +2781,7 @@ const loadDaily = () => guard('daily', 'Couldn\'t load "Schedule By Date"', asyn
 const loadRosterHist = () => guard('rosterHist', 'Couldn\'t load "Roster By Date"', async () => {
   const map = new Map();
   let rows;
-  try { rows = await fetchCSV(ROSTER_HIST_URL, { raw: true }); } catch (e) { rosterHist = map; if (typeof rebuildPtoWeekly === 'function') rebuildPtoWeekly(); return; }     // tab not created yet: nothing to apply
+  try { rows = await fetchCSV(ROSTER_HIST_URL, { raw: true }); } catch (e) { rosterHist = map; return; }     // tab not created yet: nothing to apply
   const h = rows.findIndex(r => r.some(c => clean(c).toLowerCase() === 'name') && r.some(c => clean(c).toLowerCase() === 'supervisor'));
   if (h >= 0) {
     const heads = rows[h].map(c => clean(c).toLowerCase()), ix = (...ks) => ks.map(k => heads.indexOf(k)).find(i => i >= 0) ?? -1;
@@ -2799,7 +2795,7 @@ const loadRosterHist = () => guard('rosterHist', 'Couldn\'t load "Roster By Date
   }
   rosterHist = map;
   if (estData.length && typeof loadSup === 'function') loadSup();
-  if (typeof rebuildPtoWeekly === 'function') rebuildPtoWeekly();
+ 
 });
 
 /* Supervisor an agent was under on a date: history row covering the date (narrowest range wins), else the roster's current one. */
@@ -2849,9 +2845,6 @@ function supForLabels(name, labels, sheetSup = '') {
 /* roster rows (with Supervisor = TL on `ref`) of the agents who were under `sup` on `ref` */
 const rosterUnder = (sup, ref) => estData.map(r => ({ ...r, Supervisor: supAt(r.Name, ref, r.Supervisor) })).filter(r => sup === ALL || r.Supervisor === sup);
 
-/* Daily Agent tab: Date | Agent Name | Team Name | Inbound Handled (= calls handled) | Avg Talk Time (= AHT, h:mm:ss)
-   One row per agent per day. Team Name containing "Phone" or "Chat" decides the team. Headers are matched by name. */
-let dailyAgentRows = [];
 const daKey = x => String(x ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 /* Roster tabs are read by header NAME, in any column order: the header row is found wherever it is, spelling / case / spaces are ignored
    and a few other names are accepted (e.g. "Supervisor Name", "Team Lead" -> Supervisor; "Agent Name" -> Name). */
@@ -2981,76 +2974,6 @@ function daSecs(v) {                                  // "0:19:35" -> 1175, "19:
 function daDate(v) {                                  // "2026/11/01" or "2026-11-01" or "11/1/2026"
   const t = String(v ?? '').trim(), m = t.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
   return m ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : normalizeDate(t);
-}
-const loadDailyAgent = () => guard('dailyAgent', "Couldn't load the Daily Agent tab", async () => {
-  const rows = await fetchCSV(URLS.dailyAgent, { raw: true });
-  const h = rows.findIndex(r => r.some(c => daKey(c) === 'date') && r.some(c => daKey(c) === 'agentname'));
-  if (h < 0) throw new Error('no "Date" / "Agent Name" header found - check the tab gid and sharing');
-  const heads = rows[h].map(daKey), col = (...ks) => heads.findIndex(x => ks.includes(x));
-  const iD = col('date'), iA = col('agentname'), iT = col('teamname', 'team', 'skill', 'skillname'), iC = col('inboundhandled', 'callshandled'), iH = col('avgtalktime', 'aht');
-  dailyAgentRows = rows.slice(h + 1).map(r => {
-    const team = clean(r[iT]), calls = parseFloat(String(r[iC] ?? '').replace(/,/g, ''));
-    return { d: daDate(r[iD]), agent: clean(r[iA]), team: /chat/i.test(team) ? 'chat' : /phone/i.test(team) ? 'phone' : '', calls: isNaN(calls) ? 0 : calls, aht: daSecs(r[iH]) };
-  }).filter(x => x.d && x.agent && x.team);
-});
-
-/* Call Drivers tab: Date | Agent Name | Configuration Item. One row = one call; the drivers are counted by Configuration Item. */
-let callDriverRows = [], callDriverHasSkill = false;
-const loadCallDrivers = () => guard('callDrivers', "Couldn't load the Call Drivers tab", async () => {
-  const rows = await fetchCSV(URLS.callDrivers, { raw: true });
-  const h = rows.findIndex(r => r.some(c => daKey(c) === 'date') && r.some(c => daKey(c) === 'configurationitem'));
-  if (h < 0) throw new Error('no "Date" / "Configuration Item" header found - check the tab gid and sharing');
-  const heads = rows[h].map(daKey), iD = heads.indexOf('date'), iA = heads.indexOf('agentname'), iC = heads.indexOf('configurationitem'), iT = heads.findIndex(x => ['skill', 'skillname', 'skills', 'queue', 'teamname', 'team'].includes(x));
-  callDriverHasSkill = iT >= 0;
-  callDriverRows = rows.slice(h + 1).map(r => { const t = iT >= 0 ? clean(r[iT]) : ''; return { d: daDate(r[iD]), agent: iA >= 0 ? clean(r[iA]) : '', item: clean(r[iC]), team: /chat/i.test(t) ? 'chat' : /phone|voice/i.test(t) ? 'phone' : '' }; }).filter(x => x.d);
-});
-
-/* AttendancePoints tab: Date | Call Out | Left Early | No Call No Show | Running Late | Total  (team counts per day; several rows for one date are added up)
-   The Weekly report uses it for the team's Called Off (Call Out + No Call No Show) and Late / Left early (Left Early + Running Late). */
-let attPointMap = new Map(), attPointVer = 0;
-const loadAttendancePoints = () => guard('attPoints', "Couldn't load the AttendancePoints tab", async () => {
-  const rows = await fetchCSV(URLS.attPoints, { raw: true });
-  const h = rows.findIndex(r => r.some(c => daKey(c) === 'date') && r.some(c => daKey(c) === 'callout'));
-  if (h < 0) throw new Error('no "Date" / "Call Out" header found - check the tab gid and sharing');
-  const heads = rows[h].map(daKey), ix = k => heads.indexOf(k), iD = ix('date'), iC = ix('callout'), iL = ix('leftearly'), iN = ix('nocallnoshow'), iR = ix('runninglate'), iT = ix('total');
-  const num = v => { const n = parseFloat(String(v ?? '').replace(/,/g, '')); return isNaN(n) ? 0 : n; };
-  const m = new Map();
-  rows.slice(h + 1).forEach(r => {
-    const d = daDate(r[iD]); if (!d) return;
-    const e = m.get(d) || { co: 0, le: 0, ncns: 0, late: 0, total: 0 };
-    e.co += iC >= 0 ? num(r[iC]) : 0; e.le += iL >= 0 ? num(r[iL]) : 0; e.ncns += iN >= 0 ? num(r[iN]) : 0; e.late += iR >= 0 ? num(r[iR]) : 0; e.total += iT >= 0 ? num(r[iT]) : 0;
-    m.set(d, e);
-  });
-  attPointMap = m; attPointVer++;
-});
-
-/* PTOWEEKLY tab: Analyst Name | Supervisor | Date. One row = one agent on PTO that day (the same agent twice on a date counts once).
-   The Weekly report uses it for PTO, in total and per supervisor. */
-let ptoWeeklyMap = new Map(), ptoWeeklyVer = 0;
-const loadPtoWeekly = () => guard('ptoWeekly', "Couldn't load the PTOWEEKLY tab", async () => {
-  const rows = await fetchCSV(URLS.ptoWeekly, { raw: true });
-  const h = rows.findIndex(r => r.some(c => daKey(c) === 'date') && r.some(c => daKey(c) === 'analystname'));
-  if (h < 0) throw new Error('no "Analyst Name" / "Date" header found - check the tab gid and sharing');
-  const heads = rows[h].map(daKey), iA = heads.indexOf('analystname'), iS = heads.indexOf('supervisor'), iD = heads.indexOf('date');
-  const seen = new Set(); ptoWeeklyRows = [];
-  rows.slice(h + 1).forEach(r => {
-    const d = daDate(r[iD]), n = clean(r[iA]); if (!d || !n) return;
-    const k = normName(n) + '|' + d; if (seen.has(k)) return; seen.add(k);
-    ptoWeeklyRows.push({ d, n, sp: iS >= 0 ? clean(r[iS]) : '' });
-  });
-  rebuildPtoWeekly();
-});
-let ptoWeeklyRows = [];
-function rebuildPtoWeekly() {         // re-run when "Roster By Date" arrives, so each PTO day counts for the TL of that day
-  if (!ptoWeeklyRows.length && !ptoWeeklyMap.size) return;
-  const m = new Map();
-  ptoWeeklyRows.forEach(({ d, n, sp }) => {
-    sp = supOnDate(n, d, sp);
-    const e = m.get(d) || { n: 0, by: {} };
-    e.n++; const key = (sp || '—').toLowerCase(); e.by[key] = (e.by[key] || 0) + 1;
-    m.set(d, e);
-  });
-  ptoWeeklyMap = m; ptoWeeklyVer++;
 }
 
 /* QA tab: Analyst Name | Supervisor | CallDate | TicketNumber | Notes | Score | ... */
@@ -3264,7 +3187,7 @@ async function refreshAttendanceData(notify = false, scores = true) {
   if (btn) { btn.disabled = true; btn.classList.add('spinning'); }
   try {
     await Promise.all([loadAttendance(), loadSchedules(), loadDaily(), loadRosterHist(),
-      ...(scores ? [loadQA(), loadQAScoring(), loadMetric(), loadMcs(), loadDailyAgent(), loadCallDrivers(), loadAttendancePoints(), loadPtoWeekly(), loadMisroutes()] : []),
+      ...(scores ? [loadQA(), loadQAScoring(), loadMetric(), loadMcs(), loadMisroutes()] : []),
       ...(notify && typeof loadDataUpdates === 'function' ? [loadDataUpdates()] : [])]);   // also re-read the "Data as of" dates
   } finally { if (btn) { btn.disabled = false; btn.classList.remove('spinning'); } }
   renderAll();
@@ -8653,7 +8576,7 @@ window.addEventListener('DOMContentLoaded', async () => {
      QA, metrics, scorecards, call drivers etc. load in the background and the open page is re-rendered when they arrive.
      If the page was opened straight onto another tab (a #link), wait for everything first, as before. */
   const loadCore = () => [loadSchedules(), loadAttendance(), loadDaily(), loadRosterHist()];
-  const loadScores = () => [loadQA(), loadQAScoring(), loadMetric(), loadMcs(), loadDailyAgent(), loadCallDrivers(), loadAttendancePoints(), loadPtoWeekly(), loadMisroutes()];
+  const loadScores = () => [loadQA(), loadQAScoring(), loadMetric(), loadMcs(), loadMisroutes()];
   const hashTab = location.hash.slice(1);
   if (!hashTab || hashTab === 'lookupTab') {
     const scoresReady = Promise.all(loadScores());                    // starts now, in parallel with the core data
