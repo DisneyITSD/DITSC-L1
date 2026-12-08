@@ -1608,6 +1608,11 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
       <option value="active">Active only</option>
       <option value="all">All (incl. expired)</option>
     </select>
+    <select id="annSite" onchange="buildAnnouncementsTab()">
+      <option value="">All Sites</option>
+      <option value="Cebu">📍 Cebu</option>
+      <option value="Pasay">📍 Pasay</option>
+    </select>
     <input type="text" id="annSearch" placeholder="🔍 Search announcements..." onkeyup="buildAnnouncementsTab()">
     <button onclick="refreshAttendanceData(true)">↻ Refresh</button>
     <button class="blue" data-tab="announcementFormTab">+ New Announcement</button>
@@ -4016,7 +4021,7 @@ function runLookupRaw() {
 const annKey = a => `${a.Timestamp || ''}|${a['Announcement Title'] || ''}`;
 /* Click an announcement on the Dashboard: open the Announcements page, scroll to that one and flash it */
 function openAnnouncement(key) {
-  $('annPriority').value = ''; $('annScope').value = 'active'; $('annSearch').value = '';
+  $('annPriority').value = ''; $('annScope').value = 'active'; if ($('annSite')) $('annSite').value = ''; $('annSearch').value = '';
   document.querySelector('.tab-btn[data-tab="announcementsTab"]')?.click();
   const card = [...$('announcementsList').querySelectorAll('[data-ann]')].find(x => x.dataset.ann === key);
   if (!card) return;
@@ -4044,10 +4049,25 @@ function annTeamRaw(a) {
   const k = Object.keys(a || {}).find(x => /^team/i.test(String(x).trim()));
   return k ? String(a[k] || '').trim() : annAudienceRaw(a);      // one combined "Audience" question (supervisor's name / For All / For Supervisors Only) works as the team too
 }
+/* Site of a sheet announcement: the "Site" column (form question: All sites / Cebu / Pasay; several separated by commas).
+   Blank or "All" = every site, so older announcements without the column keep showing everywhere. */
+function annSiteRaw(a) {
+  const k = Object.keys(a || {}).find(x => /^site/i.test(String(x).trim()));
+  return k ? String(a[k] || '').trim() : '';
+}
+function annSiteList(a) {
+  const toks = annSiteRaw(a).split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
+  return (!toks.length || toks.some(t => /\ball\b|everyone|both/i.test(t))) ? [] : toks;      // [] = all sites
+}
+function annSiteMatches(a, site) {
+  const l = annSiteList(a);
+  return !site || !l.length || l.some(t => t.toLowerCase() === String(site).toLowerCase());
+}
 function buildAnnouncementsTab() {
   const today = ymd(estNow());
   const pri = $('annPriority').value;
   const scope = $('annScope').value;
+  const siteSel = $('annSite') ? $('annSite').value : '';
   const q = up($('annSearch').value);
 
   const rows = announcementList.filter(a => {
@@ -4057,6 +4077,7 @@ function buildAnnouncementsTab() {
     const hay = up(`${a['Announcement Title']} ${a['Announcement Message']} ${a['Posted By']}`);
     return (scope === 'all' || active)
         && (!pri || (a.Priority || '').includes(pri))
+        && annSiteMatches(a, siteSel)
         && (!q || hay.includes(q));
   }).sort((a, b) => new Date(b.Timestamp) - new Date(a.Timestamp));
 
@@ -4078,7 +4099,7 @@ function buildAnnouncementsTab() {
     return `<div class="group" data-ann="${esc(annKey(a))}" style="--c:${color};${expired ? 'opacity:.6' : ''}">
       <div class="group-title" style="margin-bottom:2px">${icon} ${esc(a['Announcement Title'])}
         ${expired ? '<span style="color:#6c757d;font-weight:400;font-size:12px"> (expired)</span>' : ''}</div>
-      <div style="font-size:12px;color:#6c757d;margin-bottom:8px">📅 ${period}</div>
+      <div style="font-size:12px;color:#6c757d;margin-bottom:8px">📅 ${period} · 📍 ${annSiteList(a).length ? esc(annSiteList(a).join(', ')) : 'All sites'}</div>
       <div style="white-space:pre-wrap;color:#333">${esc(a['Announcement Message'])}</div>
       <div style="margin-top:8px;font-size:12px;color:#6c757d">👤 ${esc(a['Posted By'])}${stamp ? ` · 🕒 Posted ${stamp}` : ''}</div>
     </div>`;
@@ -4103,7 +4124,7 @@ function renderDashAnnouncements() {
     const st = normalizeDate(a['Start Date']), en = normalizeDate(a['End Date']);
     const when = st || en ? `${fd(st) || '—'} → ${en ? fd(en) : 'No end date'}` : 'No date range';
     return `<div class="dash-ann-row" data-ann="${esc(annKey(a))}" role="link" tabindex="0" title="Open this announcement"><span class="dash-ann-pill" style="--c:${color}">${label}</span>` +
-           `<span class="t" title="${esc(a['Announcement Title'])}">${esc(a['Announcement Title'])}</span><span class="d">📅 ${when}</span></div>`;
+           `<span class="t" title="${esc(a['Announcement Title'])}">${esc(a['Announcement Title'])}${annSiteList(a).length ? ` <span style="color:var(--muted);font-weight:500;font-size:11px">📍 ${esc(annSiteList(a).join(', '))}</span>` : ''}</span><span class="d">📅 ${when}</span></div>`;
   }).join('');
   el.innerHTML = `<div class="dash-ann-head"><span>📢 Announcements${list.length ? ` <span style="color:var(--muted);font-weight:500">(${list.length})</span>` : ''}</span>` +
                  `<a data-tab="announcementsTab">View all →</a></div>` + (rows || '<div class="dash-ann-empty">No active announcements</div>');
