@@ -1336,9 +1336,7 @@ table.col-fixed td{overflow:hidden;text-overflow:ellipsis}
 .ss-full{margin-bottom:6px}
 .ss-full .schedule-container{height:960px;max-height:none}   /* header + at least 20 agent rows (about 43px each) */
 #scoreSumTab > .panel > .schedule-container{height:1040px;max-height:none}   /* current month table: header + at least 20 agent rows (48px each) */
-.ss-tools .msel-panel.tbl-cols{left:0;right:auto;max-height:min(70vh,460px);overflow:auto}
-.ss-tools .msel-panel{max-width:calc(100vw - 24px);min-width:min(260px,calc(100vw - 24px))}
-.ss-tools .msel-panel label{white-space:normal;line-height:1.3}
+.ss-tools .msel-panel.tbl-cols{max-height:340px;overflow:auto}
 .ss-full th{cursor:pointer}
 .sum-h .sum-link{margin-left:auto;font-size:12px;font-weight:600;padding:3px 12px;border:1px solid var(--line,#d1d5db);border-radius:999px;background:transparent;color:var(--blue,#1e88e5);cursor:pointer}
 .sum-h .sum-link:hover{background:rgba(30,136,229,.12)}
@@ -1441,7 +1439,6 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
         <a class="tab-btn" href="#metricTab" data-tab="metricTab" data-title="Performance Stack Ranking" style="display:none" hidden><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 8h10M7 13h6M7 18h3"/></svg><span>Stack ranking</span></a>
         <a class="tab-btn" href="#autoRankTab" data-tab="autoRankTab" data-title="Overall Stack Ranking"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 8h10M7 13h6M7 18h3"/></svg><span>Overall Stack Ranking</span></a>
         <a class="tab-btn" href="#mcsTab" data-tab="mcsTab" data-title="Overall Metric Scorecard"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Metric scorecard</span></a>
-        <a class="tab-btn" href="#pipTab" data-tab="pipTab" data-title="Consecutive KPI Fails"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg><span>Consecutive KPI Fails</span></a>
       </div></div>
     </div>
   </nav>
@@ -2101,36 +2098,6 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
 </section>
 
 <!-- ============ SCORECARD: OVERALL METRIC ============ -->
-<!-- ============ PIP WATCH: AGENTS BELOW TARGET FOR CONSECUTIVE MONTHS ============ -->
-<section class="tab-panel" id="pipTab" hidden>
-  <div class="view-hint">🚩 Agents whose <b>actual scores</b> are below the same KPI target for consecutive months, from October 2026 on.<br>Click an agent (▸) to see the month-by-month numbers and copy them as documentation for a possible performance improvement plan.</div>
-  <div class="controls">
-    <select id="pipMin" onchange="buildPip()">
-      <option value="2" selected>2+ months in a row</option><option value="3">3+ months in a row</option><option value="4">4+ months in a row</option><option value="6">6+ months in a row</option>
-    </select>
-    <select id="pipKpi" onchange="buildPip()"><option value="">All KPIs</option></select>
-    <select id="pipSup" onchange="buildPip()"><option value="">All Supervisors</option></select>
-    <input type="text" id="pipSearch" placeholder="🔍 Search Agent..." onkeyup="buildPip()">
-    <label style="display:inline-flex;align-items:center;gap:6px;padding:0 4px;font-size:14px;cursor:pointer;white-space:nowrap" title="Leave it out until the month has finished, so a few days of data do not count as a month"><input type="checkbox" id="pipCur" onchange="buildPip()"> Include current month so far</label>
-    <button class="blue" onclick="pipRefresh()">↻ Refresh</button>
-    <button type="button" onclick="pipExport()">⬇ Export CSV</button>
-  </div>
-  <div class="daily-summary">
-    <div class="summary-box">🚩 Flagged agents: <span id="pipCount">0</span></div>
-    <div class="summary-box">⚠️ 3+ KPIs flagged: <span id="pipMulti">0</span></div>
-    <div class="summary-box">📅 Latest month: <span id="pipLatest">—</span></div>
-  </div>
-  <div class="note" id="pipNote" hidden></div>
-  <div class="panel">
-    <div class="schedule-container">
-      <table id="pipTable"><thead></thead><tbody></tbody></table>
-    </div>
-  </div>
-  <details class="view-more"><summary>ℹ️ How this is worked out</summary>
-    <div class="view-hint">Uses actual scores, not points: Attendance comes from the schedule data, Call &amp; Ticket Quality from the QA audits, and Work Rate, FCR and Misroutes from the Overall Metric Scorecard tab (Misroute Rate = misroutes ÷ tickets opened). Months before October 2026 are not read because there is no actual attendance score for them. Targets are the same as the Team targets card: Attendance 95%+, Call &amp; Ticket Quality 95%+, Work Rate 75%+, FCR 82%+, Misroute Rate below 1.030%.<br>The count is the run of months below target that ends at the latest month; one month back on target resets it. A month with no data is skipped, and the current month is left out until it has finished.<br>This is a list to review. It does not decide on a performance plan.</div>
-  </details>
-</section>
-
 <section class="tab-panel" id="metricTab" hidden>
   <div class="view-hint">📊 Performance stack ranking per agent.<br>Tick one or more months (or Year to date); click an agent (▸) to open their monthly scores.</div>
   <details class="kpi-card" id="kpiCardMetric" open></details>
@@ -3581,7 +3548,6 @@ function buildAutoRank() {
 
 const TAB_RENDERERS = {
   lbprrTab: buildLbprr,
-  pipTab: () => buildPip(),
   lookupTab: runLookup,
   scheduleTab: buildScheduleView,
   rosterTab: buildRosterView,
@@ -3790,6 +3756,30 @@ function bySup(items, render) {
    OVERTIME  ("Overtime" tab: Agent Name | Shift Date | OT Start | OT End | OT Hours | Type)
    Shift Date = the day the shift STARTED. Times are EST. One row per overtime.
    ===================================================================== */
+/* Break columns of the Overtime tab: Break 1 | Lunch | Break 2 | Break 3, each a range like "03:45 AM - 04:00 AM" (EST) */
+function otBrkParse(v) {
+  const p = clean(v).split(/\s*[-\u2013\u2014]\s*|\s+to\s+/i);
+  if (p.length < 2) return null;
+  const a = parseLoliClock(p[0]), b = parseLoliClock(p[1]);
+  return a == null || b == null || a === b ? null : { t: a, len: (b - a + 1440) % 1440 };
+}
+function otBrks(r, c) {
+  const out = [];
+  [['b1', 'Break 1', 'b'], ['lu', 'Lunch', 'l'], ['b2', 'Break 2', 'b'], ['b3', 'Break 3', 'b']].forEach(([key, label, kind]) => {
+    if (c[key] == null || c[key] < 0) return;
+    const x = otBrkParse(r[c[key]]); if (x) out.push({ ...x, label, kind });
+  });
+  return out;
+}
+/* Break lines for the overtime box in the monthly view; off = 1 when the overtime itself falls on the next calendar day */
+function otBrkHtml(x, ph, off) {
+  if (!x.brks || !x.brks.length || x.start == null) return '';
+  return x.brks.map(k => {
+    const day = off + Math.floor((x.start + ((k.t - x.start + 1440) % 1440)) / 1440);
+    const rng = ph ? phRange(addDays(x.date, day), k.t, k.len) : formatTimeRange(toHHMM(k.t), k.len);
+    return `<small>${k.kind === 'l' ? '\U0001F37D\uFE0F' : '\u2615'} ${esc(k.label)}: ${esc(rng)}</small>`;
+  }).join('');
+}
 const otSecs = v => {
   const s = utSecs(v); if (s != null) return s;
   const t = clean(v); return /^\d+(\.\d+)?$/.test(t) ? Math.round(parseFloat(t) * 3600) : null;      // "2:00:00" or a plain number of hours
@@ -3800,7 +3790,8 @@ function otRows(incTx) {
                               && r.some(x => /\bot\b|overtime/i.test(clean(x))));
   if (h < 0) return [];
   const f = re => rows[h].findIndex(x => re.test(clean(x)));
-  const c = { name: f(/agent/i), date: f(/date/i), start: f(/\bstart\b/i), end: f(/\bend\b/i), hrs: f(/hour|duration/i), type: f(/\btype\b/i) };
+  const c = { name: f(/agent/i), date: f(/date/i), start: f(/\bstart\b/i), end: f(/\bend\b/i), hrs: f(/hour|duration/i), type: f(/\btype\b/i),
+             b1: f(/break\s*1/i), lu: f(/lunch/i), b2: f(/break\s*2/i), b3: f(/break\s*3/i) };
   const out = [];
   rows.slice(h + 1).forEach(r => {
     const name = clean(r[c.name]), date = parseLoliDate(r[c.date]);
@@ -3810,7 +3801,7 @@ function otRows(incTx) {
     let secs = s != null && e != null && s !== e ? ((e - s + 1440) % 1440) * 60 : null;      // the Start - End window wins; the OT Hours cell is only used when a time is missing
     if (secs == null && c.hrs >= 0) secs = otSecs(r[c.hrs]);
     if (!secs) return;
-    out.push({ name, date, start: s, secs, type: c.type >= 0 ? clean(r[c.type]) : '' });
+    out.push({ name, date, start: s, secs, type: c.type >= 0 ? clean(r[c.type]) : '', brks: otBrks(r, c) });
   });
   return out.sort((a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name));
 }
@@ -3827,6 +3818,19 @@ function otWindow(o) {
   const startAbs = (otDayNum(o.date) + off) * 1440 + o.start;
   return { off, startAbs, endAbs: startAbs + Math.round(o.secs / 60) };
 }
+/* Overtime breaks as absolute minutes (same scale as otWindow) */
+function otBrkAbs(o, startAbs) {
+  return (o.brks || []).map(k => { const a = startAbs + ((k.t - o.start + 1440) % 1440); return { ...k, a, b: a + k.len }; });
+}
+const otBrkDay = (o, k, off) => off + Math.floor((o.start + ((k.t - o.start + 1440) % 1440)) / 1440);
+/* The overtime break running at absolute minute nowAbs (EST + PH text), or the next one starting within `soon` minutes */
+function otBreakAt(o, nowAbs, soon) {
+  const w = otWindow(o); if (!w) return null;
+  const k = otBrkAbs(o, w.startAbs).find(x => soon ? x.a > nowAbs && x.a <= nowAbs + soon && x.a < w.endAbs : x.a <= nowAbs && nowAbs < x.b);
+  if (!k) return null;
+  const ph = phRange(addDays(o.date, otBrkDay(o, k, w.off)), k.t, k.len);
+  return { ...k, time: formatTimeRange(toHHMM(k.t), k.len), start: fmtAMPM(toHHMM(k.t)), ph, phStart: phTime(addDays(o.date, otBrkDay(o, k, w.off)), k.t) };
+}
 const otMapBuild = () => {
   const m = new Map();
   otRows().forEach(x => { const k = normName(x.name) + '|' + x.date; const e = m.get(k) || { secs: 0, rows: [] }; e.secs += x.secs; e.rows.push(x); m.set(k, e); });
@@ -3839,7 +3843,7 @@ function otCalHtml(map, name, date, ph) {
   const lines = o.rows.map(x => {
     const w = otWindow(x), dur = Math.round(x.secs / 60);
     const rng = w ? (ph ? phRange(addDays(x.date, w.off), x.start, dur) + ' PH' : formatTimeRange(toHHMM(x.start), dur) + ' EST') : '';
-    return rng || x.type ? `<small>${esc([rng, x.type].filter(Boolean).join(' · '))}</small>` : '';
+    return (rng || x.type ? `<small>${esc([rng, x.type].filter(Boolean).join(' · '))}</small>` : '') + otBrkHtml(x, ph, w ? w.off : 0);
   }).join('');
   return `<div class="cal-ot"><div><span>⏱ Overtime</span><b>${fmtHrs(o.secs / 3600)}</b></div>${lines}</div>`;
 }
@@ -4013,7 +4017,13 @@ function runLookupRaw() {
     if (ex) { if (!ex.ot) { ex.ot = true; otN++; } return; }
     if (pto.some(x => normName(x.name) === k) || calledOff.some(x => normName(x.name) === k)) return;
     const ti = txAt(o.name, txDay(date, mins));
-    w.push({ name: r0 ? r0.Name : o.name, sup, type: 'working', ot: true, tx: ti && ti.to === curTeam ? ti.from : '' }); otN++;
+    const ob = otBreakAt(o, otDayNum(date) * 1440 + mins), nm = r0 ? r0.Name : o.name;      // overtime break / lunch running right now
+    w.push({ name: nm, sup, type: ob ? (ob.kind === 'l' ? 'lunch' : 'break') : 'working', ot: true, tx: ti && ti.to === curTeam ? ti.from : '' }); otN++;
+    if (ob) (ob.kind === 'l' ? l : b).push({ name: nm, sup, time: ob.time, ph: ob.ph });
+    else {
+      const nx = otBreakAt(o, otDayNum(date) * 1440 + mins, 30);      // next overtime break / lunch within 30 minutes
+      if (nx) (nx.kind === 'l' ? upLunches : upBreaks).push({ name: nm, sup, time: nx.start, ph: nx.phStart });
+    }
   });
 
   const total = w.length + pto.length + calledOff.length;
@@ -4431,7 +4441,7 @@ function phoneSlotsRaw(date, step = 15) {
   });
   /* Overtime: an agent whose overtime covers the interval is on shift and active on phones (counted once, in the team they are on at that minute) */
   const pKeys = new Set(estData.map(r => normName(r.Name)));
-  const otWins = otRows(true).map(o => ({ o, w: otWindow(o) })).filter(x => x.w && pKeys.has(normName(x.o.name))
+  const otWins = otRows(true).map(o => { const w = otWindow(o); return { o, w, bk: w ? otBrkAbs(o, w.startAbs) : [] }; }).filter(x => x.w && pKeys.has(normName(x.o.name))
     && !recFor(ptoList, x.o.name, x.o.date) && !recFor(calledOffList, x.o.name, x.o.date));
   const slots = [];
   for (let m = 0; m < 1440; m += step) {
@@ -4449,9 +4459,13 @@ function phoneSlotsRaw(date, step = 15) {
         away.add(p.name);
       });
     });
-    otWins.forEach(({ o, w }) => {
+    otWins.forEach(({ o, w, bk }) => {
       const k = normName(o.name);
-      if (w.startAbs <= at && at < w.endAbs && !here.has(k) && inTeamAt(o.name, at)) { here.add(k); onShift++; otNames.push(o.name); }
+      if (w.startAbs <= at && at < w.endAbs && !here.has(k) && inTeamAt(o.name, at)) {
+        here.add(k); onShift++; otNames.push(o.name);
+        const kb = bk.find(x => x.a < at + step && x.b > at);      // overtime break / lunch overlapping this interval: not available on the phones
+        if (kb) { (kb.kind === 'l' ? lu : br).push(o.name); away.add(o.name); }
+      }
     });
     const byName = (a, b) => a.localeCompare(b);
     slots.push({ time: toHHMM(m), expected, onShift, br: br.sort(byName), lu: lu.sort(byName), lx: lx.sort(byName),
@@ -6650,17 +6664,14 @@ function buildDisputeIndex(rows) {
   const f = (re, not) => rows[h].findIndex(x => re.test(clean(x)) && !(not && not.test(clean(x))));
   const BY = /submitted|submitter|filed/i;       // the "Submitted by" question must not be mistaken for the Agent Name / Supervisor columns
   const c = { name: f(/agent/i, BY), date: f(/date/i), login: f(/log.?in/i), logout: f(/log.?out/i), reason: f(/reason/i), status: f(/status|approv/i), by: f(BY) };
-  /* Renaming a question in the form can leave the old column in the response sheet and start a new one: read every log-in / log-out column, the first one with a time wins */
-  const allCols = re => rows[h].map((x, i) => re.test(clean(x)) ? i : -1).filter(i => i >= 0), loginCols = allCols(/log.?in/i), logoutCols = allCols(/log.?out/i);
-  const pickTime = (r, cols) => { for (const i of cols) { const v = parseLoliClock(r[i]); if (v != null) return v; } return null; };
   if (DISPUTE_NEEDS_APPROVAL && c.status < 0) disputeInfo.noStatus = true;
   if (c.name < 0 || c.date < 0) return m;
   let n = 0;
   rows.slice(h + 1).forEach(r => {
     const name = clean(r[c.name]), date = parseLoliDate(r[c.date]);
     if (!name || !date) return;
-    const login = pickTime(r, loginCols);
-    const logout = pickTime(r, logoutCols);
+    const login = c.login >= 0 ? parseLoliClock(r[c.login]) : null;
+    const logout = c.logout >= 0 ? parseLoliClock(r[c.logout]) : null;
     if (login == null && logout == null) return;
     if (DISPUTE_NEEDS_APPROVAL) {                                     // only rows the manager marked Approved count
       const st = c.status >= 0 ? up(r[c.status]) : '';
@@ -9458,398 +9469,5 @@ function qsCopy() {
   });
 })();
 </script>
-<script>
-/* Column pickers (Summary tabs): keep the dropdown fully on screen - it opens from the left edge of its button, or from the right edge when there is no room, and is nudged in if it would still stick out. */
-(function () {
-  const fit = p => {
-    if (p.hidden) return;
-    p.style.transform = ''; p.style.left = '0'; p.style.right = 'auto';
-    let r = p.getBoundingClientRect();
-    if (r.right > innerWidth - 8) { p.style.left = 'auto'; p.style.right = '0'; r = p.getBoundingClientRect(); }
-    if (r.left < 8) p.style.transform = 'translateX(' + (8 - r.left) + 'px)';
-    else if (r.right > innerWidth - 8) p.style.transform = 'translateX(' + (innerWidth - 8 - r.right) + 'px)';
-  };
-  const panels = [...document.querySelectorAll('.ss-tools .msel-panel')];
-  const mo = new MutationObserver(recs => recs.forEach(x => fit(x.target)));
-  panels.forEach(p => mo.observe(p, { attributes: true, attributeFilter: ['hidden'] }));
-  addEventListener('resize', () => panels.forEach(fit));
-})();
-</script>
-<style id="pipCss">
-.pip-pill{display:inline-block;min-width:44px;padding:2px 9px;border-radius:999px;font-weight:700;font-size:12.5px;text-align:center;white-space:nowrap}
-.pip-fail{background:#fee2e2;color:#991b1b}
-.pip-watch{background:#fef3c7;color:#92400e}
-.pip-ok{color:var(--muted,#6b7280);font-weight:600}
-html[data-theme=dark] .pip-fail{background:#4a1d1d;color:#fecaca}
-html[data-theme=dark] .pip-watch{background:#4a3410;color:#fde68a}
-#pipTable td,#pipTable th{text-align:center}
-#pipTable td:nth-child(2),#pipTable th:nth-child(2){text-align:left}
-#pipTable td.pip-name{text-align:left;font-weight:700;cursor:pointer;white-space:nowrap}
-#pipTable tr.pip-detail>td{text-align:left;background:var(--paper,#f6f7f9);padding:12px 16px}
-.pip-mt{border-collapse:collapse;font-size:13px;margin:4px 0 10px}
-.pip-mt th,.pip-mt td{border:1px solid var(--line,#e5e7eb);padding:4px 10px;text-align:center}
-.pip-mt td.f{color:#b91c1c;font-weight:700}
-html[data-theme=dark] .pip-mt td.f{color:#fca5a5}
-.pip-mt th:first-child,.pip-mt td:first-child{text-align:left;font-weight:600}
-.pip-actions{display:flex;gap:8px;flex-wrap:wrap}
-</style>
-<script id="pipJs">
-/* ===== PIP watch: agents below the same KPI target for consecutive months, on ACTUAL scores (not points) =====
-   Attendance: worked out from the schedule data (like the Overall Stack Ranking) | Call & Ticket Quality: the QA audits | Work Rate, FCR, Misroutes: Overall Metric Scorecard tab.
-   Only months from PIP_FROM are read: before that the actual attendance score does not exist. */
-const PIP_FROM = '2026-10';
-const PIP_KPIS = [
-  { key: 'att', name: 'Attendance',            goal: '95% or higher', pass: n => n >= 95 },
-  { key: 'qa',  name: 'Call & Ticket Quality', goal: '95% or higher', pass: n => n >= 95 },
-  { key: 'wr',  name: 'Work Rate',             goal: '75% or higher', pass: n => n >= 75 },
-  { key: 'fcr', name: 'FCR',                   goal: '82% or higher', pass: n => n >= 82 },
-  { key: 'mis', name: 'Misroute Rate',         goal: 'below 1.030%',  pass: n => n < 1.03 }
-];
-const pipOpen = new Set();
-let pipLatestLabel = '', pipRows = [], pipCache = { key: '', data: null };
-const pipFmt = n => (Math.round(n * 100) / 100) + '%';
-function pipMonths() {            // PIP_FROM up to the last finished month (the current month only when ticked)
-  const now = estNow(), cur = now.getFullYear() + '-' + pad(now.getMonth() + 1), incl = $('pipCur') && $('pipCur').checked, out = [];
-  let [y, m] = PIP_FROM.split('-').map(Number);
-  for (;;) { const ym = y + '-' + pad(m); if (ym > cur || (ym === cur && !incl)) break; out.push(ym); if (++m > 12) { m = 1; y++; } }
-  return out;
-}
-/* actual values of one month, per agent: { name, sup, att, qa, wr, fcr, mis } */
-function pipActuals(ym) {
-  const [yy, mm] = ym.split('-').map(Number);
-  const days = Array.from({ length: new Date(yy, mm, 0).getDate() }, (_, i) => ymd(new Date(yy, mm - 1, i + 1)));
-  const today = ymd(estNow()), idx = { pto: indexRecords(ptoList), att: indexAttendance(calledOffList, attTimeList) };
-  const qaBy = new Map();
-  qaList.forEach(x => {
-    if (normalizeDate(x.CallDate).slice(0, 7) !== ym) return;
-    const sc = qaPct(x.Score); if (sc == null) return;
-    const k = normName(x['Analyst Name']); if (!qaBy.has(k)) qaBy.set(k, []); qaBy.get(k).push(sc);
-  });
-  const mKeys = mcsHeads.map(mcsKey), inMonth = r => mcsI.month < 0 || ssMonthMatches(r[mcsI.month], ym);
-  const colAvg = name => {
-    const col = agsumFindCol(name, mKeys), out = new Map(); if (col < 0 || mcsI.agent < 0) return out;
-    const lists = new Map();
-    mcsRows.filter(inMonth).forEach(r => { const v = metricVal(r[col]); if (typeof v !== 'number') return; const k = normName(r[mcsI.agent]); if (!lists.has(k)) lists.set(k, []); lists.get(k).push(v); });
-    lists.forEach((l, k) => out.set(k, l.reduce((a, b) => a + b, 0) / l.length));
-    return out;
-  };
-  const wrBy = colAvg('Working Rate'), fcrBy = colAvg('FCR Count (First Contact Resolution)');
-  let misBy = colAvg('Misroutes');
-  const misCol = agsumFindCol('Misroutes', mKeys), baseCol = agsumFindCol(AR_MIS_BASE, mKeys);
-  const misIsPct = misCol >= 0 && mcsRows.some(r => /%\s*$/.test(String(r[misCol] ?? '').trim()));
-  if (!misIsPct) {                                    // the sheet gives a COUNT: Misroute Rate % = misroutes / Tickets Opened x 100 (same as the Overall Stack Ranking)
-    misBy = new Map();
-    if (misCol >= 0 && baseCol >= 0 && mcsI.agent >= 0) {
-      const cnt = new Map(), base = new Map();
-      mcsRows.filter(inMonth).forEach(r => {
-        const c = metricVal(r[misCol]), b = metricVal(r[baseCol]), k = normName(r[mcsI.agent]);
-        if (typeof c !== 'number' || typeof b !== 'number') return;
-        cnt.set(k, (cnt.get(k) || 0) + c); base.set(k, (base.get(k) || 0) + b);
-      });
-      cnt.forEach((c, k) => { const b = base.get(k); if (b > 0) misBy.set(k, c / b * 100); });
-    }
-  }
-  const out = new Map(), get = (m, k) => m.has(k) ? m.get(k) : null;
-  const put = (name, sup, att) => {
-    const k = normName(name); if (out.has(k)) return;
-    out.set(k, { name, sup: sup || '', att, qa: ssAvg(qaBy.get(k) || []), wr: get(wrBy, k), fcr: get(fcrBy, k), mis: get(misBy, k) });
-  };
-  estData.forEach(r => put(r.Name, r.Supervisor, trackerSummary(days.map(d => attendanceFor(r, d, today, idx))).pct));
-  if (mcsI.agent >= 0) mcsRows.filter(inMonth).forEach(r => { const nm = String(r[mcsI.agent] ?? '').trim(); if (nm) put(nm, mcsI.sup >= 0 ? r[mcsI.sup] : '', null); });   // agents only in the scorecard sheet: no attendance
-  return out;
-}
-function pipCompute() {
-  if (!estData.length) return null;                   // attendance needs the schedule data
-  const months = pipMonths(); if (!months.length) return [];
-  const key = [months.join(), estData.length, qaList.length, mcsRows.length, ptoList.length, calledOffList.length, attTimeList.length, ymd(estNow())].join('|');
-  if (pipCache.key !== key) {
-    const agents = new Map();
-    months.forEach((ym, rank) => pipActuals(ym).forEach((x, k) => {
-      const vals = PIP_KPIS.map(kp => typeof x[kp.key] === 'number' ? x[kp.key] : null);
-      if (vals.every(v => v == null)) return;
-      if (!agents.has(k)) agents.set(k, { name: x.name, sup: '', months: [] });
-      const a = agents.get(k); a.sup = x.sup || a.sup;
-      a.months.push({ rank, label: ssYmLabel(ym), ym, vals });
-    }));
-    const latest = months.length - 1, out = [];
-    agents.forEach(a => {
-      const streak = [], fails = [];
-      PIP_KPIS.forEach((k, i) => {
-        const seq = a.months.filter(m => m.vals[i] != null), list = [];
-        if (seq.length && seq[seq.length - 1].rank === latest) for (let j = seq.length - 1; j >= 0 && !k.pass(seq[j].vals[i]); j--) list.unshift({ label: seq[j].label, v: seq[j].vals[i] });
-        streak.push(list.length); fails.push(list);
-      });
-      out.push({ name: a.name, sup: supForYm(a.name, months[latest], a.sup) || 'Unassigned', months: a.months, streak, fails });
-    });
-    pipCache = { key, data: { out, label: ssYmLabel(months[latest]) } };
-  }
-  pipLatestLabel = pipCache.data.label;
-  return pipCache.data.out;
-}
-function pipFiltered() {
-  const all = pipCompute();
-  if (!all) return null;
-  const min = +$('pipMin').value || 2, kpi = $('pipKpi').value, sup = $('pipSup').value, q = ($('pipSearch').value || '').trim().toLowerCase();
-  return all.filter(a => (!sup || a.sup === sup) && (!q || a.name.toLowerCase().includes(q)))
-    .map(a => ({ ...a, flagged: PIP_KPIS.map((k, i) => a.streak[i] >= min && (kpi === '' || +kpi === i)) }))
-    .filter(a => a.flagged.some(Boolean))
-    .map(a => ({ ...a, nFlag: a.flagged.filter(Boolean).length, maxStreak: Math.max(...a.streak.map((s, i) => a.flagged[i] ? s : 0)) }))
-    .sort((x, y) => y.nFlag - x.nFlag || y.maxStreak - x.maxStreak || x.name.localeCompare(y.name));
-}
-function pipDoc(a) {
-  const min = +$('pipMin').value || 2;
-  const L = ['PIP review data - ' + a.name + (a.sup ? ' (Supervisor: ' + a.sup + ')' : ''),
-    'Actual scores, data through ' + pipLatestLabel + '. Listed because a KPI has been below target for ' + min + '+ consecutive months.', ''];
-  PIP_KPIS.forEach((k, i) => {
-    if (a.streak[i] >= min) L.push(k.name + ' (target: ' + k.goal + ') - below target ' + a.streak[i] + ' months in a row:', '  ' + a.fails[i].map(f => f.label + ' ' + pipFmt(f.v)).join('  |  '), '');
-  });
-  const others = PIP_KPIS.map((k, i) => a.streak[i] > 0 && a.streak[i] < min ? k.name + ' (' + a.streak[i] + ' month' + (a.streak[i] > 1 ? 's' : '') + ')' : '').filter(Boolean);
-  if (others.length) L.push('Also below target now, for fewer months: ' + others.join(', '), '');
-  return L.join('\n').trim();
-}
-function pipCopy(k, btn) {
-  const a = pipRows.find(r => normName(r.name) === k); if (!a) return;
-  const text = pipDoc(a);
-  const done = () => { const t = btn.textContent; btn.textContent = '✓ Copied'; setTimeout(() => btn.textContent = t, 1600); };
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => pipCopyOld(text, done));
-  else pipCopyOld(text, done);
-}
-function pipCopyOld(text, done) {
-  const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select();
-  try { document.execCommand('copy'); done(); } catch (e) {} ta.remove();
-}
-function pipDetail(a) {
-  const ms = a.months;
-  const head = '<tr><th>KPI (target)</th>' + ms.map(m => '<th>' + esc(m.label) + '</th>').join('') + '<th>In a row</th></tr>';
-  const body = PIP_KPIS.map((k, i) => '<tr><td>' + esc(k.name) + ' <small>(' + esc(k.goal) + ')</small></td>' +
-    ms.map(m => { const v = m.vals[i]; return v == null ? '<td>–</td>' : '<td' + (k.pass(v) ? '' : ' class="f"') + '>' + pipFmt(v) + '</td>'; }).join('') +
-    '<td>' + (a.streak[i] ? a.streak[i] : '–') + '</td></tr>').join('');
-  return '<table class="pip-mt"><thead>' + head + '</thead><tbody>' + body + '</tbody></table>' +
-    '<div class="pip-actions"><button type="button" class="blue" data-copy="' + esc(normName(a.name)) + '">📋 Copy documentation</button></div>' +
-    '<small style="color:var(--muted)">Actual scores. Red numbers are below target.</small>';
-}
-function buildPip() {
-  if (!$('pipTab')) return;
-  if ($('pipKpi').options.length < 2) PIP_KPIS.forEach((k, i) => $('pipKpi').add(new Option(k.name, String(i))));
-  const note = $('pipNote'), all = pipCompute(), rows = pipFiltered();
-  const thead = $('pipTable').tHead, tbody = $('pipTable').tBodies[0];
-  if (all) {                                          // supervisor dropdown from the agents found (keeps the current choice)
-    const sups = [...new Set(all.map(a => a.sup).filter(Boolean))].sort((a, b) => a.localeCompare(b)), sel = $('pipSup'), cur = sel.value;
-    if (sel.options.length - 1 !== sups.length) { sel.length = 1; sups.forEach(s => sel.add(new Option(s, s))); sel.value = sups.includes(cur) ? cur : ''; }
-  }
-  if (rows == null) {
-    note.hidden = false; note.textContent = 'The schedule and scorecard data are not loaded yet (attendance needs the schedule). Press Refresh in a moment.';
-    thead.innerHTML = ''; tbody.innerHTML = ''; $('pipCount').textContent = '0'; $('pipMulti').textContent = '0'; $('pipLatest').textContent = '—'; pipRows = []; return;
-  }
-  pipRows = rows;
-  const months = pipMonths(), first = months.length ? ssYmLabel(months[0]) : '';
-  note.hidden = false; note.textContent = months.length < 2 ? 'Fewer than 2 months of actual scores so far (from ' + ssYmLabel(PIP_FROM) + ' on), so no streak can show yet.' : 'Actual scores from ' + first + ' to ' + pipLatestLabel + '. The current month is left out until it has finished (tick the box to include it).';
-  $('pipCount').textContent = rows.length; $('pipMulti').textContent = rows.filter(a => a.nFlag >= 3).length; $('pipLatest').textContent = pipLatestLabel || '—';
-  thead.innerHTML = '<tr><th>Agent</th><th>Supervisor</th>' + PIP_KPIS.map(k => '<th title="Target: ' + esc(k.goal) + '">' + esc(k.name) + '</th>').join('') + '<th>KPIs flagged</th></tr>';
-  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="' + (PIP_KPIS.length + 3) + '" style="padding:22px;color:var(--muted)">No agent has a KPI below target for ' + ($('pipMin').value) + ' or more months in a row. 🎉</td></tr>'; return; }
-  tbody.innerHTML = rows.map(a => {
-    const k = normName(a.name), open = pipOpen.has(k);
-    const cells = PIP_KPIS.map((kp, i) => a.flagged[i] ? '<td><span class="pip-pill pip-fail">' + a.streak[i] + ' mo</span></td>'
-      : a.streak[i] > 0 ? '<td><span class="pip-pill pip-watch" title="Below target but under the selected number of months">' + a.streak[i] + ' mo</span></td>' : '<td><span class="pip-ok">✓</span></td>').join('');
-    return '<tr data-k="' + esc(k) + '"><td class="pip-name">' + (open ? '▾ ' : '▸ ') + esc(a.name) + '</td><td>' + esc(a.sup || '—') + '</td>' + cells + '<td><b>' + a.nFlag + '</b></td></tr>' +
-      (open ? '<tr class="pip-detail"><td colspan="' + (PIP_KPIS.length + 3) + '">' + pipDetail(a) + '</td></tr>' : '');
-  }).join('');
-}
-$('pipTable').addEventListener('click', e => {
-  const copy = e.target.closest('[data-copy]'); if (copy) { pipCopy(copy.dataset.copy, copy); return; }
-  const td = e.target.closest('td.pip-name'); if (!td) return;
-  const k = td.parentElement.dataset.k; pipOpen.has(k) ? pipOpen.delete(k) : pipOpen.add(k); buildPip();
-});
-function pipRefresh() { pipCache.key = ''; Promise.resolve(typeof refreshAttendanceData === 'function' ? refreshAttendanceData(true) : null).then(buildPip, buildPip); }
-function pipExport() {
-  const rows = pipFiltered(); if (!rows || !rows.length) return;
-  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-  const out = [['Agent', 'Supervisor', 'KPI', 'Target', 'Months in a row below target', 'Latest month', 'Months and actual scores'].map(q).join(',')];
-  rows.forEach(a => PIP_KPIS.forEach((k, i) => { if (a.flagged[i]) out.push([a.name, a.sup, k.name, k.goal, a.streak[i], pipLatestLabel, a.fails[i].map(f => f.label + ' ' + pipFmt(f.v)).join('; ')].map(q).join(',')); }));
-  const blob = new Blob(['\ufeff' + out.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'consecutive-kpi-fails.csv'; document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-}
-</script>
-
-<style id="updCss">
-#updBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:12px;background:var(--surface,#fff);color:var(--ink,#111827);border:1px solid var(--border,#d9dde4);box-shadow:0 6px 24px rgba(0,0,0,.22);font-size:14px;line-height:1.4}
-#updBar[hidden]{display:none}
-#updBar button{border-radius:8px;border:1px solid var(--border,#d9dde4);background:transparent;color:inherit;padding:6px 12px;font-size:13px;cursor:pointer;font-weight:600}
-#updBar button.blue{background:var(--blue,#2f5bea);border-color:var(--blue,#2f5bea);color:#fff}
-@media print{#updBar{display:none!important}}
-</style>
-<script id="updJs">
-/* "New version available" bar. Every few minutes the page asks the server when this file was last published (a tiny HEAD request, nothing is downloaded).
-   If that is later than the copy that is open, a bar offers a refresh. Nothing reloads by itself, so nobody loses what they are typing.
-   Works where the host sends a Last-Modified date (GitHub Pages does). Change UPD_EVERY_MIN to check more or less often. */
-(function () {
-  const UPD_FIRST_SEC = 60, UPD_EVERY_MIN = 5;
-  if (window.top !== window.self || !/^https?:$/.test(location.protocol)) return;          // not inside another page, and only on a real website
-  const loaded = Date.parse(document.lastModified);
-  if (!isFinite(loaded)) return;
-  let seen = 0, last = 0, timer = 0, bar = null;
-  const isNewer = (remote, base) => isFinite(remote) && isFinite(base) && remote > base + 1000;
-  async function check() {
-    last = Date.now();
-    try {
-      const r = await fetch(location.href.split('#')[0], { method: 'HEAD', cache: 'no-store' });
-      const lm = r.headers.get('last-modified'); if (!r.ok || !lm) return;
-      const remote = Date.parse(lm);
-      if (isNewer(remote, loaded) && remote !== seen) show(remote);
-    } catch (e) { /* offline or blocked: try again next time */ }
-  }
-  function show(remote) {
-    seen = remote;
-    if (!bar) {
-      bar = document.createElement('div'); bar.id = 'updBar'; bar.setAttribute('role', 'status');
-      bar.innerHTML = '<span>🔄 A new version of this page is available.</span><button type="button" class="blue" data-u="go">Refresh now</button><button type="button" data-u="later">Later</button>';
-      bar.addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (!b) return; if (b.dataset.u === 'go') location.reload(); else bar.hidden = true; });
-      document.body.appendChild(bar);
-    }
-    bar.hidden = false;
-  }
-  setTimeout(() => { check(); timer = setInterval(check, UPD_EVERY_MIN * 60000); }, UPD_FIRST_SEC * 1000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - last > 120000 && timer) check(); });   // back on the tab after a while: check right away
-  window.updCheckNow = check;            // for testing: type updCheckNow() in the browser console
-})();
-</script>
-
-<style id="xmasCss">
-#xmasLights{position:fixed;top:0;left:0;right:0;height:26px;pointer-events:none;z-index:40;display:flex;justify-content:space-between;overflow:hidden}
-#xmasLights::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:linear-gradient(#2e5d3a,#2e5d3a) 0 0/100% 2px no-repeat}
-#xmasLights i{position:relative;width:10px;height:14px;margin-top:6px;border-radius:50% 50% 55% 55%;background:var(--c);box-shadow:0 0 8px 2px var(--c);animation:xmasBlink 1.2s steps(1,end) infinite;animation-delay:var(--d)}
-#xmasLights i::before{content:"";position:absolute;left:3px;top:-5px;width:4px;height:5px;background:#3a3a3a;border-radius:1px}
-@keyframes xmasBlink{0%{opacity:1;filter:brightness(1.3)}33%{opacity:.18;filter:brightness(.7);box-shadow:none}100%{opacity:.18;filter:brightness(.7);box-shadow:none}}
-@keyframes xmasTwinkle{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.35;filter:brightness(.8)}}
-#xmasSnow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:39}
-#xmasToggle{position:fixed;right:14px;bottom:14px;z-index:60;width:36px;height:36px;border-radius:50%;border:1px solid rgba(128,128,128,.35);background:var(--surface,#fff);color:var(--ink,inherit);font-size:18px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:0}
-#xmasToggle:hover{transform:scale(1.08)}
-#xmasToggle[aria-pressed=false]{opacity:.55;filter:grayscale(1)}
-html.xmas-off #xmasLights,html.xmas-off #xmasSnow{display:none}
-@media (prefers-reduced-motion:reduce){#xmasLights i{animation:none}#xmasSnow{display:none}}
-@media print{#xmasLights,#xmasSnow,#xmasToggle{display:none!important}}
-.xmas-logo{position:relative;display:inline-flex;flex:none}
-.xmas-hat{position:absolute;left:-6px;top:-13px;width:26px;height:22px;pointer-events:none;transform:rotate(-14deg);transform-origin:80% 90%;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.25));z-index:2}
-.bar .xmas-hat{left:-7px;top:-17px;width:34px;height:28px}
-.xmas-deco{flex:none;display:none;align-items:flex-end;justify-content:center;gap:16px;height:66px;margin-top:4px;pointer-events:none;overflow:visible}
-.xmas-deco.on{display:flex}
-.xmas-deco svg{display:block;overflow:visible}
-.xmas-deco .orn{animation:xmasTwinkle 2.2s ease-in-out infinite;animation-delay:var(--d,0s)}
-.xmas-parol{transform-origin:50% 0;animation:xmasSwing 4.6s ease-in-out infinite;align-self:flex-start}
-.xmas-parol .glow{animation:xmasGlow 2.6s ease-in-out infinite}
-@keyframes xmasSwing{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
-@keyframes xmasGlow{0%,100%{opacity:.95}50%{opacity:.55}}
-html.xmas-off .xmas-hat,html.xmas-off .xmas-deco{display:none!important}
-@media (prefers-reduced-motion:reduce){.xmas-parol,.xmas-parol .glow,.xmas-deco .orn{animation:none}}
-</style>
-<script id="xmasJs">
-/* Christmas decoration: twinkling lights along the top + falling snowflakes. Only shown 1 Dec - 6 Jan; the 🎄 button (bottom right) turns it off / on and remembers the choice.
-   To change the dates edit XMAS_FROM / XMAS_TO ([month, day]); to remove it completely, delete this block (the <style id="xmasCss"> and <script id="xmasJs">). */
-(function () {
-  const XMAS_FROM = [12, 1], XMAS_TO = [1, 6];
-  const now = new Date(), md = (now.getMonth() + 1) * 100 + now.getDate();
-  const from = XMAS_FROM[0] * 100 + XMAS_FROM[1], to = XMAS_TO[0] * 100 + XMAS_TO[1];
-  if (!(md >= from || md <= to)) return;
-  const KEY = 'xmasDecor';
-  const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
-  const set = v => { try { localStorage.setItem(KEY, v); } catch (e) {} };
-  const root = document.documentElement;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* lights */
-  const lights = document.createElement('div'); lights.id = 'xmasLights'; lights.setAttribute('aria-hidden', 'true');
-  const cols = ['#ff4d4d', '#ffd23f', '#3ddc84', '#4da3ff', '#ff8ad8'];
-  const count = Math.max(12, Math.floor(innerWidth / 46));
-  for (let i = 0; i < count; i++) { const b = document.createElement('i'); b.style.setProperty('--c', cols[i % cols.length]); b.style.setProperty('--d', ((i % 3) * 0.4).toFixed(1) + 's'); lights.appendChild(b); }
-  document.body.appendChild(lights);
-
-  /* snow */
-  const cv = document.createElement('canvas'); cv.id = 'xmasSnow'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
-  const ctx = cv.getContext('2d'); let W = 0, H = 0, flakes = [], raf = 0, dark = false, lastCheck = 0;
-  const size = () => { const r = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0);
-    const n = Math.min(55, Math.max(14, Math.round(W * H / 24000)));
-    flakes = Array.from({ length: n }, () => { const r = 4 + Math.random() * 7; return { x: Math.random() * W, y: Math.random() * H, r, s: .3 + r / 14 + Math.random() * .35, d: Math.random() * 6.28, a: Math.random() * 6.28, v: (Math.random() - .5) * .018, br: Math.random() < .6 }; }); };
-  const isDark = () => root.getAttribute('data-theme') === 'dark' || (root.getAttribute('data-theme') !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-  /* one six-armed snowflake: 6 arms, each with a pair of small side branches (bigger flakes also get a second pair), drawn as a single path */
-  const flake = f => {
-    ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.a); ctx.lineWidth = f.r > 8 ? 1.5 : 1.2; ctx.beginPath();
-    for (let i = 0; i < 6; i++) {
-      ctx.save(); ctx.rotate(i * Math.PI / 3);
-      ctx.moveTo(0, 0); ctx.lineTo(f.r, 0);
-      const b = (p, l) => { const x = f.r * p; ctx.moveTo(x, 0); ctx.lineTo(x + l * .7, -l); ctx.moveTo(x, 0); ctx.lineTo(x + l * .7, l); };
-      b(.55, f.r * .32);
-      if (f.br) b(.8, f.r * .22);
-      ctx.restore();
-    }
-    ctx.stroke(); ctx.restore();
-  };
-  const frame = t => {
-    if (t - lastCheck > 1500) { dark = isDark(); lastCheck = t; }
-    ctx.clearRect(0, 0, W, H);
-    ctx.strokeStyle = dark ? 'rgba(255,255,255,.9)' : 'rgba(95,150,215,.85)'; ctx.lineCap = 'round';
-    flakes.forEach(f => {
-      f.y += f.s; f.d += .012; f.x += Math.sin(f.d) * .5; f.a += f.v;
-      if (f.y > H + 12) { f.y = -12; f.x = Math.random() * W; }
-      flake(f);
-    });
-    raf = requestAnimationFrame(frame);
-  };
-  const run = () => { if (!raf && !reduce && !root.classList.contains('xmas-off') && !document.hidden) raf = requestAnimationFrame(frame); };
-  const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; };
-  size(); addEventListener('resize', () => { size(); });
-  document.addEventListener('visibilitychange', () => document.hidden ? stop() : run());
-
-  /* on / off button */
-  const btn = document.createElement('button'); btn.id = 'xmasToggle'; btn.type = 'button'; btn.textContent = '🎄'; btn.title = 'Christmas decoration on / off';
-  const apply = on => { root.classList.toggle('xmas-off', !on); btn.setAttribute('aria-pressed', String(on)); btn.setAttribute('aria-label', on ? 'Turn Christmas decoration off' : 'Turn Christmas decoration on'); on ? run() : stop(); };
-  btn.addEventListener('click', () => { const on = root.classList.contains('xmas-off'); set(on ? 'on' : 'off'); apply(on); });
-  document.body.appendChild(btn);
-
-  /* Santa hat on the logo + small tree and Filipino parol (star lantern) at the bottom of the sidebar (only when the sidebar has spare room) */
-  const NS = 'http://www.w3.org/2000/svg';
-  const starPts = (cx, cy, R, r, n) => Array.from({ length: n * 2 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / n, rr = i % 2 ? r : R; return (cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1); }).join(' ');
-  const HAT = '<svg viewBox="0 0 44 36" aria-hidden="true"><path d="M6 27C7 12 16 4 28 5c6 1 10 5 11 11 .6 3.8.2 7.6-.6 11z" fill="#d62828"/><path d="M28 5c6 1 10 5 11 11" fill="none" stroke="#a61b1b" stroke-width="1.2" stroke-linecap="round" opacity=".6"/><circle cx="40" cy="13" r="4.4" fill="#fff"/><rect x="2" y="25" width="38" height="9" rx="4.5" fill="#fff" stroke="#e1e5ea"/></svg>';
-  const TREE = '<svg width="46" height="60" viewBox="0 0 48 62" aria-hidden="true"><polygon points="24,6 38,26 10,26" fill="#1f7a3d"/><polygon points="24,16 42,42 6,42" fill="#269248"/><polygon points="24,28 46,56 2,56" fill="#2fa854"/><rect x="21" y="55" width="6" height="7" rx="1" fill="#7a4a21"/><polygon points="' + starPts(24, 6, 6, 2.6, 5) + '" fill="#ffd23f"/>'
-    + [[19, 24, '#ff4d4d', '0s'], [29, 35, '#ffd23f', '.5s'], [15, 44, '#4da3ff', '1s'], [27, 49, '#ff8ad8', '1.5s'], [34, 51, '#ffd23f', '.8s'], [12, 52, '#ff4d4d', '1.3s']].map(o => '<circle class="orn" style="--d:' + o[3] + '" cx="' + o[0] + '" cy="' + o[1] + '" r="2.1" fill="' + o[2] + '"/>').join('') + '</svg>';
-  const PAROL = '<svg class="xmas-parol" width="46" height="66" viewBox="0 0 48 70" aria-hidden="true"><line x1="24" y1="0" x2="24" y2="9" stroke="#9aa3ad" stroke-width="1.2"/>'
-    + '<polygon points="' + starPts(24, 29, 19, 8.5, 5) + '" fill="#ffcf33" stroke="#e07b00" stroke-width="1" stroke-linejoin="round"/>'
-    + '<polygon class="glow" points="' + starPts(24, 29, 12, 5.5, 5) + '" fill="#ff5a4d"/>'
-    + '<circle class="glow" cx="24" cy="29" r="4.2" fill="#fff6c9"/>'
-    + '<path d="M20 48 L18 66 L22.5 58 Z" fill="#ff4d4d"/><path d="M24 48 L24 68 L26.5 60 Z" fill="#ffcf33"/><path d="M28 48 L30.5 66 L25.5 58 Z" fill="#ff4d4d"/></svg>';
-
-  document.querySelectorAll('img.logo').forEach(img => {
-    if (img.parentElement && img.parentElement.classList.contains('xmas-logo')) return;
-    const w = document.createElement('span'); w.className = 'xmas-logo';
-    img.parentNode.insertBefore(w, img); w.appendChild(img);
-    const hat = document.createElement('span'); hat.className = 'xmas-hat'; hat.innerHTML = HAT; w.appendChild(hat);
-    const sync = () => { hat.style.display = (img.style.display === 'none' || !img.naturalWidth) ? 'none' : ''; };
-    img.addEventListener('load', sync); img.addEventListener('error', sync); sync(); setTimeout(sync, 1500);
-  });
-
-  const side = document.querySelector('.side');
-  if (side) {
-    const deco = document.createElement('div'); deco.className = 'xmas-deco'; deco.setAttribute('aria-hidden', 'true'); deco.innerHTML = TREE + PAROL;
-    const foot = side.querySelector('.side-foot'), tabs = side.querySelector('.tabs');
-    foot ? side.insertBefore(deco, foot) : side.appendChild(deco);
-    let t = 0;
-    const place = () => {                         // show only when the menu list has at least 80px of free space under it
-      deco.classList.remove('on');
-      if (!tabs || root.classList.contains('xmas-off')) return;
-      const kids = [...tabs.children].filter(k => k.offsetParent !== null);
-      if (!kids.length) return;
-      const used = kids[kids.length - 1].getBoundingClientRect().bottom - kids[0].getBoundingClientRect().top;
-      if (tabs.clientHeight - used > 80) deco.classList.add('on');
-    };
-    const later = () => { clearTimeout(t); t = setTimeout(place, 120); };
-    addEventListener('resize', later);
-    side.addEventListener('click', later);
-    new MutationObserver(later).observe(root, { attributes: true, attributeFilter: ['class'] });
-    setTimeout(place, 400); setTimeout(place, 2500);       // again after the menu has loaded
-  }
-  apply(get() !== 'off');
-})();
-</script>
-
 </body>
 </html>
