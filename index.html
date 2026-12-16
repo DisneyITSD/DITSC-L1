@@ -619,6 +619,7 @@ button.trk-ca:hover{color:var(--ink,#111827);border-color:var(--muted,#6b7280)}
 .card-pop .cp-b>.trk-tools{padding:0;border-bottom:0}
 .trk-tl-h small{color:var(--muted,#6b7280);font-size:11px;font-weight:500;white-space:nowrap}
 .card-pop .cp-b>.trk-tl,.card-pop .cp-b>.trk-ag{padding:0;border-bottom:0}
+.cal-day.has-short .cal-short,.cal-day.has-short .cal-sess>summary{background:#ffe0b2;color:#bf360c!important;border-radius:4px;padding:1px 4px;font-weight:700;opacity:1;width:fit-content}
 </style>
 <script>(function(){try{var m=localStorage.getItem('ditsc_theme')||'system';document.documentElement.dataset.theme=(m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light'}catch(e){}})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
@@ -4807,13 +4808,13 @@ function rosterCalendarHtml({ r, cells, est }, today, ph) {
     const changed = c.shiftChg || c.supChg;
     if (changed) chg++;
     const time = !p ? 'OFF' : ph ? phRange(c.estDate || c.date, p[0], len) + ' PH' : convertShiftRange(c.shift) + ' EST';
-    return `<div class="cal-day st-${a.kind}${changed ? ' chg-out' : ''}${c.date === today ? ' is-today' : ''}" title="${esc(actualTip(a))}">
+    return `<div class="cal-day st-${a.kind === 'partial' && dayPctHtml(a).includes(' 100.0% attendance') ? 'present has-short' : a.kind}${changed ? ' chg-out' : ''}${c.date === today ? ' is-today' : ''}" title="${esc(actualTip(a))}">
       <div class="cal-num">${parseYMD(c.date).getDate()}</div>
       <div class="cal-status">${c.shiftChg ? '🔁 ' : ''}${time}</div>
-      ${a.kind === 'off' ? '' : `<div class="cal-status" style="font-size:11px">${d.icon} ${esc(d.text)}</div>`}
-      ${d.missed ? `<div class="cal-note">${esc(missedText(d))}</div>` : ''}
+      ${a.kind === 'off' ? '' : `<div class="cal-status cal-short" style="font-size:11px">${d.icon} ${esc(d.text)}</div>`}
+      ${d.missed ? `<div class="cal-note cal-short">${esc(missedText(d))}</div>` : ''}
       ${calActualHtml(a, c, ph)}
-      ${d.loggedHrs != null ? `<div class="cal-note">⏱ ${fmtHrs(d.loggedHrs)} hrs logged${d.gapMin ? ` · ${fmtHrs(d.gapMin / 60)} logged out` : ''}</div>` : ''}${a.shortDisputed ? '<div class="cal-note">✅ Lost hours dispute approved</div>' : ''}${a.otCovered ? `<div class="cal-note">➕ Extra time after the shift covered ${a.otCovered} min</div>` : ''}${dayPctHtml(a)}
+      ${d.loggedHrs != null ? `<div class="cal-note${d.gapMin ? ' cal-short' : ''}">⏱ ${fmtHrs(d.loggedHrs)} hrs logged${d.gapMin ? ` · ${fmtHrs(d.gapMin / 60)} logged out` : ''}</div>` : ''}${a.shortDisputed ? '<div class="cal-note">✅ Lost hours dispute approved</div>' : ''}${a.otCovered ? `<div class="cal-note">➕ Extra time after the shift covered ${a.otCovered} min</div>` : ''}${dayPctHtml(a)}
       ${utCalHtml(utMap, r.Name, c.estDate || c.date)}${otCalHtml(otMap, r.Name, c.estDate || c.date, ph)}${txCalHtml(r.Name, c.estDate || c.date, ph)}${shCalHtml(r.Name, c.estDate || c.date)}
       ${c.shiftChg ? `<div class="cal-note">Was ${isOff(c.base) ? 'OFF' : convertShiftRange(c.base)}</div>` : ''}
       ${c.supChg ? `<div class="cal-note">Supervisor: ${esc(c.sup)}</div>` : ''}
