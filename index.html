@@ -1713,6 +1713,8 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
           <li>Only time between the scheduled shift start and end counts; time logged before the start or after the end is not counted</li>
           <li>Every minute late, left early or logged out during the shift reduces the hours and tags the day (amber); there is no grace period</li>
           <li>Any logged-out time during the shift is tagged Short Hours (only hours and minutes count; the sheet's seconds are rounded up to the next minute)</li>
+          <li>Logging out during the last minute of your shift (for example, 8:59:xx on a 9:00 end) counts as on time.</li>
+          <li>A day showing 100.0% attendance is green, with any short hours highlighted in orange.</li>
           <li>Called Off and NCNS count as expected hours with 0 hours worked</li>
         </ul></div>
       <div class="vm-sec">💡 Calendar colors indicate attendance status (Present, Late/Left Early, Called Off/NCNS, Leave, OFF, and Upcoming).</div>
@@ -1911,7 +1913,7 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
       <div class="vm-sec">⏰ Actual log-in / log-out times are sourced from the LOLI Actual sheet. 📝 Late/Early Time Form submissions take priority, and ✅ approved disputes override previous records.</div>
       <div class="vm-sec">📈 Attendance % = Hours Worked ÷ Hours Expected, using the same rules as the Performance → Attendance Tracker.</div>
       <div class="vm-sec">⏱️ Hours Worked = the lower of (Shift Length − Minutes Late − Minutes Left Early) and the total logged-in hours.</div>
-      <div class="vm-sec">🕒 Only time between the scheduled shift start and end counts. Every minute late, left early or logged out during the shift reduces the hours and tags the day (amber), except up to 5 minutes late, which is given as leeway (6 minutes or more counts in full).</div>
+      <div class="vm-sec">🕒 Only time between the scheduled shift start and end counts. Every minute late, left early or logged out during the shift reduces the hours and tags the day (amber), except up to 5 minutes late, which is given as leeway (6 minutes or more counts in full). Logging out during the last minute of your shift (for example, 8:59:xx on a 9:00 end) counts as on time. A day showing 100.0% attendance is green, with any short hours highlighted in orange.</div>
       <div class="vm-sec">🚫 Leave, OFF, and Upcoming days are excluded from the Attendance % calculation.</div>
       <div class="vm-sec">❌ Called Off and NCNS count as expected hours with 0 hours worked.</div>
       <div class="vm-sec">📅 Calendar colors indicate each day's attendance status.</div>
