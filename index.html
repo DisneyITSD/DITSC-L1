@@ -1901,7 +1901,7 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
     <button type="button" class="blue" id="trackerDownloadBtn" onclick="downloadTracker()">⬇ Download CSV</button>
     <button type="button" class="present-btn" onclick="togglePresent('trackerTab')" title="Full screen with larger text for the meeting (Esc to exit)">⛶ Full screen</button>
   </div>
-  <div class="stats sum-cards five" id="trackerCards" style="margin:0 0 14px"></div>
+  <div class="stats sum-cards" id="trackerCards" style="margin:0 0 14px"></div>
   <div class="trk-info" id="trackerLegend"></div>
   <div id="trackerBody"></div>
   <details class="view-more"><summary>ℹ️ How attendance is calculated</summary>
@@ -2343,11 +2343,6 @@ const MISROUTE_NEEDS_APPROVAL = true;
    Dates inside a row's From-To range use that supervisor; any other date uses the roster. Empty gid = find the tab by its name. */
 const ROSTER_HIST_GID = '';
 const ROSTER_HIST_URL = ROSTER_HIST_GID ? sheetUrl(ROSTER_HIST_GID) : `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Roster By Date')}`;
-/* ---------- PTO Form responses (read together with the PTO tab) ----------
-   Team leads submit the PTO form while the PTO tab is not yet updated. Those responses are merged into the PTO list so the agent is not tagged as missing.
-   Tab name: "PTO Form" (columns: Timestamp | Agent Name | EST Date | Duration | Reason). To read it by gid instead, put the gid below. */
-const PTO_FORM_GID = '163394855';
-const PTO_FORM_URL = PTO_FORM_GID ? sheetUrl(PTO_FORM_GID) : `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('PTO Form')}`;
 const URLS = {
   pto: sheetUrl(1297010746),
   calledOff: sheetUrl(2139820898),
@@ -2392,25 +2387,6 @@ const PTO_OTHER = { code: 'PTO', icon: '🏖️', color: '#17a2b8' };
    so every view (Leaves tab, dashboard, calendars, attendance) shows the same neutral label and the 🤱 icon never appears */
 const HIDDEN_LEAVE_KEYS = PTO_TYPES.find(t => t.code === 'ML').keys;
 const maskLeaveReason = r => HIDDEN_LEAVE_KEYS.some(k => up(r.Reason).includes(k)) ? { ...r, Reason: 'Leave' } : r;
-
-/* Merge the PTO Form responses into the PTO tab rows. A form row is skipped when the PTO tab (or an earlier form row) already has that agent + date
-   (same half, or a whole-day record), so nothing is counted twice once the PTO tab catches up. Blank / incomplete form rows are ignored. */
-/* A blank Duration (and no Half value) means Whole Day */
-const blankToWhole = r => (String(r.Duration ?? '').trim() || String(r.Half ?? '').trim()) ? r : { ...r, Duration: 'Whole Day' };
-function mergePtoForm(ptoRows, formRows) {
-  const out = ptoRows.map(blankToWhole), seen = new Map();
-  const add = r => { const k = normName(r.Name) + '|' + normalizeDate(r['EST Date']); (seen.get(k) || seen.set(k, new Set()).get(k)).add(halfSideOf(r)); };
-  out.forEach(add);
-  (formRows || []).forEach(f => {
-    const name = String(f['Agent Name'] ?? f.Name ?? '').trim(), date = normalizeDate(String(f['EST Date'] ?? '').trim());
-    if (!name || !date) return;
-    const row = { ...f, Name: name, 'EST Date': date, Duration: String(f.Duration ?? '').trim() || 'Whole Day', Reason: f.Reason || '', Source: 'PTO Form' };
-    const sides = seen.get(normName(name) + '|' + date);
-    if (sides && (sides.has(0) || sides.has(halfSideOf(row)))) return;
-    out.push(row); add(row);
-  });
-  return out;
-}
 const ATT_OTHER = { code: 'CO', icon: '🚫', color: '#dc3545', label: 'Called Off' };
 
 /* =====================================================================
@@ -2742,8 +2718,6 @@ async function loadAttendance() {
     let loliRows, disputeRows, shortRows;
     disputeInfo = { rows: 0, pending: 0, rejected: 0, noStatus: false, error: '' };
     loliInfo = { rows: 0, agents: 0, error: '', sample: '', workDate: false };
-    let ptoFormErr = '';
-    const ptoFormP = fetchCSV(PTO_FORM_URL).catch(e => { ptoFormErr = e.message; return []; });   // if this tab fails, the PTO tab alone is used
     [ptoList, calledOffList, announcementList, attTimeList, loliRows, disputeRows, shortRows] = await Promise.all([
       loadSheet(URLS.pto),
       loadSheet(URLS.calledOff),
@@ -2753,8 +2727,6 @@ async function loadAttendance() {
       DISPUTE_GID ? fetchCSV(sheetUrl(DISPUTE_GID), { raw: true }).catch(e => { disputeInfo.error = e.message; return []; }) : Promise.resolve([]),
       SHORT_DISPUTE_GID ? fetchCSV(sheetUrl(SHORT_DISPUTE_GID), { raw: true }).catch(() => []) : Promise.resolve([])
     ]);
-    ptoList = mergePtoForm(ptoList, await ptoFormP);
-    loadErrors.ptoForm = ptoFormErr ? `Couldn't read the "PTO Form" tab (${ptoFormErr}) - only the PTO tab is used; check the tab name or set PTO_FORM_GID` : '';
     RAW.pto = ptoList.map(maskLeaveReason); RAW.co = calledOffList; RAW.at = attTimeList; applyTeamFilter();
     disputeIdx = buildDisputeIndex(disputeRows);
     shortIdx = buildShortIndex(shortRows);
@@ -6892,7 +6864,8 @@ function attendanceFor(r, date, today, idx, leeway = 0) {      // leeway = minut
     const lateRaw = sheetLE && sheetLE.late != null ? sheetLE.late : act.login != null ? Math.max(0, clockDiff(act.login, p0[0])) : 0;
     const late = lateRaw > leeway ? lateRaw : 0;                      // leeway: up to N minutes late is ignored; beyond it the full minutes count
     const lateForgiven = lateRaw - late;                              // minutes late that were forgiven (also not treated as logged-out time)
-    const earlyAll = sheetLE && sheetLE.early != null ? sheetLE.early : act.logout != null ? Math.max(0, clockDiff(p0[1], act.logout)) : 0;
+    const lastMinute = act.logout != null && clockDiff(p0[1], act.logout) === 1;      // out during the last minute of the shift (8:59:xx on a 9:00 end) counts as on time
+    const earlyAll = lastMinute ? 0 : sheetLE && sheetLE.early != null ? sheetLE.early : act.logout != null ? Math.max(0, clockDiff(p0[1], act.logout)) : 0;
     const early = ended || dsp?.logout != null ? earlyAll : 0;           // a final logout only counts once the shift is over
     /* Extra time logged AFTER the shift end (out at 8:15 PM on an 8:00 PM shift) covers the SHORT HOURS only (time logged out during the shift); lateness is never covered */
     const ext = ended && act.logout != null ? Math.max(0, clockDiff(act.logout, p0[1])) : 0;
@@ -7617,12 +7590,11 @@ document.addEventListener('keydown', e => {
   else if ((e.key === 'h' || e.key === 'H') && presentId && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || '')) presentFilters();
 });
 
-/* Summary cards above the Attendance tracker: Called Off, Vacation Leave, Running Late, Left Early and NCNS for the period, supervisor and search picked.
+/* Summary cards above the Attendance tracker: Called Off, Vacation Leave, Left Early and NCNS for the period, supervisor and search picked.
    They count the same day results as the grid below (each agent-day once); click a card to see who and which days. */
 const TRK_CARDS = [
   ['🚫 Called Off', '#dc3545', x => x.kind === 'absent' && x.code !== 'NCNS'],
   ['🌴 Vacation Leave', '#17a2b8', x => x.kind === 'leave' && x.code === 'VL'],
-  ['⏰ Running Late', '#ff9800', x => x.kind === 'partial' && (x.code === 'LATE' || x.code === 'L/LE')],
   ['↘️ Left Early', '#9c27b0', x => x.kind === 'partial' && (x.code === 'LE' || x.code === 'L/LE' || /left early/i.test(x.reason || ''))],
   ['❌ NCNS', '#212529', x => x.kind === 'absent' && x.code === 'NCNS']
 ];
@@ -7884,7 +7856,7 @@ function ssMonthPoint(tym, rows, idx, today) {
    Counts agent-days on scheduled working days, up to today only. Called Off = plain called-off records (NCNS, Late and Left Early are not included);
    Vacation Leave = VL records only (Sick, Bereavement and other leave are not included).
    ===================================================================== */
-const LV_COL = { co: '#dc3545', vl: '#17a2b8', late: '#ff9800', le: '#9c27b0', ncns: '#455a64' };
+const LV_COL = { co: '#dc3545', vl: '#17a2b8', late: '#ff9800', le: '#9c27b0' };
 const lvCache = { key: '', map: new Map() };
 let lvInit = false;
 let lvAttIdx = { k: '', idx: null };
@@ -7895,12 +7867,12 @@ function lvIdx() {   // same attendance index the Attendance tracker uses (Atten
 }
 function lvDay(date, rows, idxCo, idxPto, ck, withLate = false, supF = ALL) {
   const todayStr = ymd(estNow());
-  if (date > todayStr) return { date, co: [], vl: [], late: [], le: [], ncns: [], sched: 0, sb: {}, cb: {}, vb: {}, lb: {}, eb: {}, nb: {} };   // only today and earlier days are counted (not cached, so it counts once the day arrives)
+  if (date > todayStr) return { date, co: [], vl: [], late: [], le: [], sched: 0, sb: {}, cb: {}, vb: {}, lb: {}, eb: {} };   // only today and earlier days are counted (not cached, so it counts once the day arrives)
   const mk = ck + '|' + date + (withLate ? '|L' : '');
   const dk = [estData.length, ptoAllList.length, calledOffList.length, attTimeList.length, loliInfo.lastDate || '', [...rosterHist.values()].reduce((n, l) => n + l.length, 0)].join('|');
   if (lvCache.dk !== dk) { lvCache.dk = dk; lvCache.map.clear(); }
   if (lvCache.map.has(mk)) return lvCache.map.get(mk);
-  const co = [], vl = [], late = [], le = [], ncns = [], sb = {}, cb = {}, vb = {}, lb = {}, eb = {}, nb = {}; let sched = 0;
+  const co = [], vl = [], late = [], le = [], sb = {}, cb = {}, vb = {}, lb = {}, eb = {}; let sched = 0;
   const aidx = withLate ? lvIdx() : null;
   rows.forEach(r => {
     if (isOff(shiftFor(r, date))) return;
@@ -7911,23 +7883,21 @@ function lvDay(date, rows, idxCo, idxPto, ck, withLate = false, supF = ALL) {
     const key = normName(r.Name) + '|' + date, p = idxPto.get(key);
     if (p) { if (matchType(PTO_TYPES, p.Reason, { ...PTO_OTHER, label: p.Reason || 'Leave' }).code === 'VL') { vl.push(r.Name); vb[sp] = (vb[sp] || 0) + 1; } if (!halfSideOf(p)) return; }
     const c = idxCo.get(key);
-    if (c && matchType(ATT_TYPES, c.Reason, ATT_OTHER).code === 'NCNS') { ncns.push(r.Name); nb[sp] = (nb[sp] || 0) + 1; return; }   // NCNS recorded in the Called Off tab / Attendance form
     if (c && matchType(ATT_TYPES, c.Reason, ATT_OTHER).code === 'CO') { co.push(r.Name); cb[sp] = (cb[sp] || 0) + 1; return; }
     if (!withLate) return;
     /* Running Late / Left Early: same rule as the Attendance tracker (any minute late or early, or a submitted Late / Left early record) */
     const a = attendanceFor(r, date, todayStr, aidx);
-    if (a.kind === 'absent' && a.code === 'NCNS') { ncns.push(r.Name); nb[sp] = (nb[sp] || 0) + 1; return; }   // automatic NCNS (no log-in in LOLI Actual)
     if (a.kind !== 'partial') return;
     if (a.code === 'LATE' || a.code === 'L/LE') { late.push(r.Name); lb[sp] = (lb[sp] || 0) + 1; }
     if (a.code === 'LE' || a.code === 'L/LE') { le.push(r.Name); eb[sp] = (eb[sp] || 0) + 1; }
   });
-  const out = { date, co, vl, late, le, ncns, sched, sb, cb, vb, lb, eb, nb };
+  const out = { date, co, vl, late, le, sched, sb, cb, vb, lb, eb };
   lvCache.map.set(mk, out);
   return out;
 }
-const lvAddBy = (t, sp, co, vl, sched, late = 0, le = 0, ncns = 0) => { const x = t[sp] ||= { co: 0, vl: 0, late: 0, le: 0, ncns: 0, sched: 0 }; x.co += co; x.vl += vl; x.late += late; x.le += le; x.ncns += ncns; x.sched += sched; };
-const lvDayBy = d => { const t = {}; Object.keys(d.sb).forEach(sp => lvAddBy(t, sp, d.cb[sp] || 0, d.vb[sp] || 0, d.sb[sp], (d.lb || {})[sp] || 0, (d.eb || {})[sp] || 0, (d.nb || {})[sp] || 0)); return t; };
-const lvMergeBy = (t, b) => Object.keys(b).forEach(sp => lvAddBy(t, sp, b[sp].co, b[sp].vl, b[sp].sched, b[sp].late || 0, b[sp].le || 0, b[sp].ncns || 0));
+const lvAddBy = (t, sp, co, vl, sched, late = 0, le = 0) => { const x = t[sp] ||= { co: 0, vl: 0, late: 0, le: 0, sched: 0 }; x.co += co; x.vl += vl; x.late += late; x.le += le; x.sched += sched; };
+const lvDayBy = d => { const t = {}; Object.keys(d.sb).forEach(sp => lvAddBy(t, sp, d.cb[sp] || 0, d.vb[sp] || 0, d.sb[sp], (d.lb || {})[sp] || 0, (d.eb || {})[sp] || 0)); return t; };
+const lvMergeBy = (t, b) => Object.keys(b).forEach(sp => lvAddBy(t, sp, b[sp].co, b[sp].vl, b[sp].sched, b[sp].late || 0, b[sp].le || 0));
 function lvSync() {
   const st = perpState('lvp'); if (!st) return false;
   const single = perIsSingle(st);
@@ -8031,41 +8001,40 @@ function buildLeaveTrend() {
     dayItems = dates.map((date, i) => {
       const dt = parseYMD(date), d = lvDay(date, rows, idxCo, idxPto, ck, true, sup);
       const first = dt.getDate() === 1 || i === 0;
-      return { date, lbl: (range || week) && first ? dt.toLocaleDateString('en-US', { month: 'short' }) + ' ' + dt.getDate() : String(dt.getDate()), sub: dayName(date).slice(0, 2), bold: date === today, co: d.co.length, vl: d.vl.length, late: d.late.length, le: d.le.length, ncns: d.ncns.length, sched: d.sched, names: d, by: lvDayBy(d), title: dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) };
+      return { date, lbl: (range || week) && first ? dt.toLocaleDateString('en-US', { month: 'short' }) + ' ' + dt.getDate() : String(dt.getDate()), sub: dayName(date).slice(0, 2), bold: date === today, co: d.co.length, vl: d.vl.length, late: d.late.length, le: d.le.length, sched: d.sched, names: d, by: lvDayBy(d), title: dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) };
     });
     if (range && dayItems.length > 62) {                       // long ranges: one pair of bars per month so the chart stays readable
       const by = new Map();
-      dayItems.forEach(p => { const k = p.date.slice(0, 7), t = by.get(k) || { lbl: ssMonShort(k), sub: '', bold: k === today.slice(0, 7), co: 0, vl: 0, late: 0, le: 0, ncns: 0, sched: 0, by: {}, title: ssYmLabel(k) }; t.co += p.co; t.vl += p.vl; t.late += p.late; t.le += p.le; t.ncns += p.ncns; t.sched += p.sched; lvMergeBy(t.by, p.by); by.set(k, t); });
+      dayItems.forEach(p => { const k = p.date.slice(0, 7), t = by.get(k) || { lbl: ssMonShort(k), sub: '', bold: k === today.slice(0, 7), co: 0, vl: 0, late: 0, le: 0, sched: 0, by: {}, title: ssYmLabel(k) }; t.co += p.co; t.vl += p.vl; t.late += p.late; t.le += p.le; t.sched += p.sched; lvMergeBy(t.by, p.by); by.set(k, t); });
       items = [...by.values()];
     } else { items = dayItems; dense = true; }
   } else {
     const yy = +ys.value;
     scope = String(yy);
     items = Array.from({ length: 12 }, (_, i) => {
-      let co = 0, vl = 0, late = 0, le = 0, ncns = 0, sched = 0; const by = {};
-      for (let d = 1; d <= dim(yy, i + 1); d++) { const x = lvDay(ymd(new Date(yy, i, d)), rows, idxCo, idxPto, ck, true, sup); co += x.co.length; vl += x.vl.length; late += x.late.length; le += x.le.length; ncns += x.ncns.length; sched += x.sched; lvMergeBy(by, lvDayBy(x)); }
-      return { lbl: ssMonShort(`${yy}-${pad(i + 1)}`), sub: '', bold: `${yy}-${pad(i + 1)}` === today.slice(0, 7), co, vl, late, le, ncns, sched, by, title: ssYmLabel(`${yy}-${pad(i + 1)}`) };
+      let co = 0, vl = 0, late = 0, le = 0, sched = 0; const by = {};
+      for (let d = 1; d <= dim(yy, i + 1); d++) { const x = lvDay(ymd(new Date(yy, i, d)), rows, idxCo, idxPto, ck, true, sup); co += x.co.length; vl += x.vl.length; late += x.late.length; le += x.le.length; sched += x.sched; lvMergeBy(by, lvDayBy(x)); }
+      return { lbl: ssMonShort(`${yy}-${pad(i + 1)}`), sub: '', bold: `${yy}-${pad(i + 1)}` === today.slice(0, 7), co, vl, late, le, sched, by, title: ssYmLabel(`${yy}-${pad(i + 1)}`) };
     });
   }
 
   /* cards + chart */
   const tot = k => items.reduce((a, p) => a + p[k], 0), sched = tot('sched');
   const rate = k => sched ? (tot(k) / sched * 100).toFixed(1) + '% of scheduled days' : '';
-  const max = Math.max(1, ...items.map(p => Math.max(p.co, p.vl, p.late, p.le, p.ncns)));
+  const max = Math.max(1, ...items.map(p => Math.max(p.co, p.vl, p.late, p.le)));
   const bar = (p, k, label) => `<div class="gb-bar" title="${esc(p.title)}: ${p[k]} ${label} day${p[k] === 1 ? '' : 's'}${p.sched ? ' (' + (p[k] / p.sched * 100).toFixed(1) + '% of ' + p.sched + ' scheduled)' : ''}">${!dense || p[k] ? `<span>${p[k]}</span>` : ''}<div style="height:${p[k] ? Math.max(3, p[k] / max * 100) : 0}%;background:${LV_COL[k]}"></div></div>`;
   /* few days = wider bars and columns so each day is easy to compare; many days = thin bars (scrolls sideways past a month) */
   const n = items.length;
-  const gbStyle = !dense ? '' : n <= 7 ? ' style="--bw:50px;--cw:290px;--gg:6px;justify-content:center"' : n <= 14 ? ' style="--bw:34px;--cw:200px;--gg:5px;justify-content:center"' : n <= 31 ? ' style="--bw:20px"' : ` style="min-width:${n * 40}px"`;
+  const gbStyle = !dense ? '' : n <= 7 ? ' style="--bw:50px;--cw:240px;--gg:6px;justify-content:center"' : n <= 14 ? ' style="--bw:34px;--cw:160px;--gg:5px;justify-content:center"' : n <= 31 ? ' style="--bw:20px"' : ` style="min-width:${n * 40}px"`;
   $('lvChart').innerHTML =
     `<div class="lv-top">
       <div class="lv-card" style="--c:${LV_COL.co}"><b>${tot('co')}</b>Called Off days · ${esc(scope)}<br><small>${rate('co')}</small></div>
       <div class="lv-card" style="--c:${LV_COL.vl}"><b>${tot('vl')}</b>Vacation Leave days · ${esc(scope)}<br><small>${rate('vl')}</small></div>
       <div class="lv-card" style="--c:${LV_COL.late}"><b>${tot('late')}</b>Running Late days · ${esc(scope)}<br><small>${rate('late')}</small></div>
       <div class="lv-card" style="--c:${LV_COL.le}"><b>${tot('le')}</b>Left Early days · ${esc(scope)}<br><small>${rate('le')}</small></div>
-      <div class="lv-card" style="--c:${LV_COL.ncns}"><b>${tot('ncns')}</b>NCNS days · ${esc(scope)}<br><small>${rate('ncns')}</small></div>
     </div>
-    <div class="lv-legend"><span><i style="background:${LV_COL.co}"></i>Called Off</span><span><i style="background:${LV_COL.vl}"></i>Vacation Leave</span><span><i style="background:${LV_COL.late}"></i>Running Late</span><span><i style="background:${LV_COL.le}"></i>Left Early</span><span><i style="background:${LV_COL.ncns}"></i>NCNS</span></div>
-    ${lvStyleBtn()}${lvLine ? lvLineChart(items.map(p => p.lbl), [{ name: 'Called Off', color: LV_COL.co, vals: items.map(p => p.co) }, { name: 'Vacation Leave', color: LV_COL.vl, vals: items.map(p => p.vl) }, { name: 'Running Late', color: LV_COL.late, vals: items.map(p => p.late) }, { name: 'Left Early', color: LV_COL.le, vals: items.map(p => p.le) }, { name: 'NCNS', color: LV_COL.ncns, vals: items.map(p => p.ncns) }], v => String(Math.round(v * 10) / 10), true, true) : `<div style="overflow-x:auto"><div class="gb${dense ? ' dense' : ''}"${gbStyle}>${items.map(p => `<div class="gb-col"><div class="gb-pair">${bar(p, 'co', 'Called Off')}${bar(p, 'vl', 'Vacation Leave')}${bar(p, 'late', 'Running Late')}${bar(p, 'le', 'Left Early')}${bar(p, 'ncns', 'NCNS')}</div>
+    <div class="lv-legend"><span><i style="background:${LV_COL.co}"></i>Called Off</span><span><i style="background:${LV_COL.vl}"></i>Vacation Leave</span><span><i style="background:${LV_COL.late}"></i>Running Late</span><span><i style="background:${LV_COL.le}"></i>Left Early</span></div>
+    ${lvStyleBtn()}${lvLine ? lvLineChart(items.map(p => p.lbl), [{ name: 'Called Off', color: LV_COL.co, vals: items.map(p => p.co) }, { name: 'Vacation Leave', color: LV_COL.vl, vals: items.map(p => p.vl) }, { name: 'Running Late', color: LV_COL.late, vals: items.map(p => p.late) }, { name: 'Left Early', color: LV_COL.le, vals: items.map(p => p.le) }], v => String(Math.round(v * 10) / 10), true, true) : `<div style="overflow-x:auto"><div class="gb${dense ? ' dense' : ''}"${gbStyle}>${items.map(p => `<div class="gb-col"><div class="gb-pair">${bar(p, 'co', 'Called Off')}${bar(p, 'vl', 'Vacation Leave')}${bar(p, 'late', 'Running Late')}${bar(p, 'le', 'Left Early')}</div>
       <div class="bar-lbl" style="${p.bold ? 'font-weight:800;color:var(--ink)' : ''}${dense ? ';font-size:10px;white-space:nowrap' : ''}">${esc(p.lbl)}</div>${p.sub ? `<div class="gb-sub">${esc(p.sub)}</div>` : ''}</div>`).join('')}</div></div>`}
     <div class="bar-axis">Agent-days on scheduled working days · supervisor / search filters apply · counted up to today only (upcoming days are not counted)${range && dayItems.length > 62 ? ' · long range: bars are grouped by month' : ''}</div>`;
 
@@ -8078,17 +8047,17 @@ function buildLeaveTrend() {
     const names = uniqueSupervisors().filter(sp => tb[sp]);
     const list = names.map(sp => ({ sp, ...tb[sp] }));
     const pct = (v, t) => t ? (v / t * 100).toFixed(1) + '%' : '—';
-    const smax = Math.max(1, ...list.map(x => Math.max(x.co, x.vl, x.late, x.le, x.ncns)));
+    const smax = Math.max(1, ...list.map(x => Math.max(x.co, x.vl, x.late, x.le)));
     const sbar = (x, k, label) => `<div class="gb-bar" title="${esc(x.sp)}: ${x[k]} ${label} day${x[k] === 1 ? '' : 's'} (${pct(x[k], x.sched)} of ${x.sched} scheduled)"><span>${x[k]}</span><div style="height:${x[k] ? Math.max(3, x[k] / smax * 100) : 0}%;background:${LV_COL[k]}"></div></div>`;
-    const sums = { co: 0, vl: 0, late: 0, le: 0, ncns: 0, sched: 0 }; list.forEach(x => { sums.co += x.co; sums.vl += x.vl; sums.late += x.late; sums.le += x.le; sums.ncns += x.ncns; sums.sched += x.sched; });
-    const cell = x => x && (x.co || x.vl || x.late || x.le || x.ncns) ? `<span style="color:${LV_COL.co};font-weight:700">${x.co}</span> · <span style="color:${LV_COL.vl};font-weight:700">${x.vl}</span> · <span style="color:${LV_COL.late};font-weight:700">${x.late}</span> · <span style="color:${LV_COL.le};font-weight:700">${x.le}</span> · <span style="color:${LV_COL.ncns};font-weight:700">${x.ncns || 0}</span>` : '<span style="color:var(--muted)">–</span>';
+    const sums = { co: 0, vl: 0, late: 0, le: 0, sched: 0 }; list.forEach(x => { sums.co += x.co; sums.vl += x.vl; sums.late += x.late; sums.le += x.le; sums.sched += x.sched; });
+    const cell = x => x && (x.co || x.vl || x.late || x.le) ? `<span style="color:${LV_COL.co};font-weight:700">${x.co}</span> · <span style="color:${LV_COL.vl};font-weight:700">${x.vl}</span> · <span style="color:${LV_COL.late};font-weight:700">${x.late}</span> · <span style="color:${LV_COL.le};font-weight:700">${x.le}</span>` : '<span style="color:var(--muted)">–</span>';
     supBox.innerHTML = list.length ? `
-      <div class="lv-legend"><span><i style="background:${LV_COL.co}"></i>Called Off</span><span><i style="background:${LV_COL.vl}"></i>Vacation Leave</span><span><i style="background:${LV_COL.late}"></i>Running Late</span><span><i style="background:${LV_COL.le}"></i>Left Early</span><span><i style="background:${LV_COL.ncns}"></i>NCNS</span></div>
-      <div class="gb dense" style="--bw:50px;--cw:310px;--gg:6px;justify-content:center">${list.map(x => `<div class="gb-col"><div class="gb-pair">${sbar(x, 'co', 'Called Off')}${sbar(x, 'vl', 'Vacation Leave')}${sbar(x, 'late', 'Running Late')}${sbar(x, 'le', 'Left Early')}${sbar(x, 'ncns', 'NCNS')}</div><div class="bar-lbl" style="font-size:12px">${esc(x.sp)}</div></div>`).join('')}</div>
-      <div class="schedule-container" style="height:auto;max-height:none;margin-top:14px"><table class="nosort"><thead><tr><th>Supervisor</th><th>Called Off</th><th>Called Off %</th><th>Vacation Leave</th><th>Vacation Leave %</th><th>Running Late</th><th>Running Late %</th><th>Left Early</th><th>Left Early %</th><th>NCNS</th><th>NCNS %</th><th>Scheduled days</th></tr></thead><tbody>
-        ${list.map(x => `<tr><td>${esc(x.sp)}</td><td>${x.co}</td><td>${pct(x.co, x.sched)}</td><td>${x.vl}</td><td>${pct(x.vl, x.sched)}</td><td>${x.late}</td><td>${pct(x.late, x.sched)}</td><td>${x.le}</td><td>${pct(x.le, x.sched)}</td><td>${x.ncns}</td><td>${pct(x.ncns, x.sched)}</td><td>${x.sched}</td></tr>`).join('')}
-        <tr style="font-weight:800"><td>Total</td><td>${sums.co}</td><td>${pct(sums.co, sums.sched)}</td><td>${sums.vl}</td><td>${pct(sums.vl, sums.sched)}</td><td>${sums.late}</td><td>${pct(sums.late, sums.sched)}</td><td>${sums.le}</td><td>${pct(sums.le, sums.sched)}</td><td>${sums.ncns}</td><td>${pct(sums.ncns, sums.sched)}</td><td>${sums.sched}</td></tr></tbody></table></div>
-      <h4 style="margin:16px 0 6px">Trend by supervisor <small style="font-weight:400;color:var(--muted)">(<span style="color:${LV_COL.co}">Called Off</span> · <span style="color:${LV_COL.vl}">Vacation Leave</span> · <span style="color:${LV_COL.late}">Running Late</span> · <span style="color:${LV_COL.le}">Left Early</span> · <span style="color:${LV_COL.ncns}">NCNS</span> per ${dense ? 'day' : 'month'})</small></h4>
+      <div class="lv-legend"><span><i style="background:${LV_COL.co}"></i>Called Off</span><span><i style="background:${LV_COL.vl}"></i>Vacation Leave</span><span><i style="background:${LV_COL.late}"></i>Running Late</span><span><i style="background:${LV_COL.le}"></i>Left Early</span></div>
+      <div class="gb dense" style="--bw:50px;--cw:260px;--gg:6px;justify-content:center">${list.map(x => `<div class="gb-col"><div class="gb-pair">${sbar(x, 'co', 'Called Off')}${sbar(x, 'vl', 'Vacation Leave')}${sbar(x, 'late', 'Running Late')}${sbar(x, 'le', 'Left Early')}</div><div class="bar-lbl" style="font-size:12px">${esc(x.sp)}</div></div>`).join('')}</div>
+      <div class="schedule-container" style="height:auto;max-height:none;margin-top:14px"><table class="nosort"><thead><tr><th>Supervisor</th><th>Called Off</th><th>Called Off %</th><th>Vacation Leave</th><th>Vacation Leave %</th><th>Running Late</th><th>Running Late %</th><th>Left Early</th><th>Left Early %</th><th>Scheduled days</th></tr></thead><tbody>
+        ${list.map(x => `<tr><td>${esc(x.sp)}</td><td>${x.co}</td><td>${pct(x.co, x.sched)}</td><td>${x.vl}</td><td>${pct(x.vl, x.sched)}</td><td>${x.late}</td><td>${pct(x.late, x.sched)}</td><td>${x.le}</td><td>${pct(x.le, x.sched)}</td><td>${x.sched}</td></tr>`).join('')}
+        <tr style="font-weight:800"><td>Total</td><td>${sums.co}</td><td>${pct(sums.co, sums.sched)}</td><td>${sums.vl}</td><td>${pct(sums.vl, sums.sched)}</td><td>${sums.late}</td><td>${pct(sums.late, sums.sched)}</td><td>${sums.le}</td><td>${pct(sums.le, sums.sched)}</td><td>${sums.sched}</td></tr></tbody></table></div>
+      <h4 style="margin:16px 0 6px">Trend by supervisor <small style="font-weight:400;color:var(--muted)">(<span style="color:${LV_COL.co}">Called Off</span> · <span style="color:${LV_COL.vl}">Vacation Leave</span> · <span style="color:${LV_COL.late}">Running Late</span> · <span style="color:${LV_COL.le}">Left Early</span> per ${dense ? 'day' : 'month'})</small></h4>
       <div class="schedule-container" style="height:auto;max-height:none;overflow-x:auto"><table class="nosort"><thead><tr><th>Supervisor</th>${items.map(p => `<th style="text-align:center;white-space:nowrap">${esc(p.lbl)}${p.sub ? `<br><small>${esc(p.sub)}</small>` : ''}</th>`).join('')}</tr></thead><tbody>
         ${list.map(x => `<tr><td style="white-space:nowrap">${esc(x.sp)}</td>${items.map(p => `<td style="text-align:center;white-space:nowrap">${cell(p.by[x.sp])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
       : '<div class="empty" style="--c:#6c757d">No supervisors found</div>';
@@ -8097,20 +8066,20 @@ function buildLeaveTrend() {
   const head = $('lvTable').tHead, body = $('lvTable').tBodies[0];
   if (daily) {
     $('lvTableTitle').textContent = 'Who was off · ' + scope;
-    head.innerHTML = '<tr><th>Date</th><th>Called Off</th><th>Vacation Leave</th><th>Running Late</th><th>Left Early</th><th>NCNS</th></tr>';
+    head.innerHTML = '<tr><th>Date</th><th>Called Off</th><th>Vacation Leave</th><th>Running Late</th><th>Left Early</th></tr>';
     /* "3 · First Name" then every other agent on its own line */
     const names = l => l.length ? `<b>${l.length}</b> · ` + l.slice().sort((a, b) => a.localeCompare(b)).map(esc).join('<br>') : '—';
-    const days = dayItems.filter(p => p.co || p.vl || p.late || p.le || p.ncns);
+    const days = dayItems.filter(p => p.co || p.vl || p.late || p.le);
     const yr = (range || week) && new Set(dayItems.map(p => p.date.slice(0, 4))).size > 1;
     body.innerHTML = days.length
-      ? days.map(p => `<tr><td style="white-space:nowrap;vertical-align:top">${esc(p.title)}${yr ? ', ' + p.date.slice(0, 4) : ''}</td><td class="lv-names" style="vertical-align:top">${names(p.names.co)}</td><td class="lv-names" style="vertical-align:top">${names(p.names.vl)}</td><td class="lv-names" style="vertical-align:top">${names(p.names.late)}</td><td class="lv-names" style="vertical-align:top">${names(p.names.le)}</td><td class="lv-names" style="vertical-align:top">${names(p.names.ncns)}</td></tr>`).join('')
-      : '<tr><td colspan="6" style="text-align:left">No Called Off, Vacation Leave, Running Late, Left Early or NCNS in these dates</td></tr>';
+      ? days.map(p => `<tr><td style="white-space:nowrap;vertical-align:top">${esc(p.title)}${yr ? ', ' + p.date.slice(0, 4) : ''}</td><td class="lv-names" style="vertical-align:top">${names(p.names.co)}</td><td class="lv-names" style="vertical-align:top">${names(p.names.vl)}</td><td class="lv-names" style="vertical-align:top">${names(p.names.late)}</td><td class="lv-names" style="vertical-align:top">${names(p.names.le)}</td></tr>`).join('')
+      : '<tr><td colspan="5" style="text-align:left">No Called Off, Vacation Leave, Running Late or Left Early in these dates</td></tr>';
   } else {
     $('lvTableTitle').textContent = 'Month by month · ' + scope;
-    head.innerHTML = '<tr><th>Month</th><th>Called Off</th><th>Called Off %</th><th>Vacation Leave</th><th>Vacation Leave %</th><th>Running Late</th><th>Running Late %</th><th>Left Early</th><th>Left Early %</th><th>NCNS</th><th>NCNS %</th><th>Scheduled days</th></tr>';
+    head.innerHTML = '<tr><th>Month</th><th>Called Off</th><th>Called Off %</th><th>Vacation Leave</th><th>Vacation Leave %</th><th>Running Late</th><th>Running Late %</th><th>Left Early</th><th>Left Early %</th><th>Scheduled days</th></tr>';
     const pc = (v, s) => s ? (v / s * 100).toFixed(1) + '%' : '—';
-    body.innerHTML = items.map(p => `<tr><td>${esc(p.title)}</td><td>${p.co}</td><td>${pc(p.co, p.sched)}</td><td>${p.vl}</td><td>${pc(p.vl, p.sched)}</td><td>${p.late}</td><td>${pc(p.late, p.sched)}</td><td>${p.le}</td><td>${pc(p.le, p.sched)}</td><td>${p.ncns}</td><td>${pc(p.ncns, p.sched)}</td><td>${p.sched}</td></tr>`).join('') +
-      `<tr style="font-weight:800"><td>Total</td><td>${tot('co')}</td><td>${pc(tot('co'), sched)}</td><td>${tot('vl')}</td><td>${pc(tot('vl'), sched)}</td><td>${tot('late')}</td><td>${pc(tot('late'), sched)}</td><td>${tot('le')}</td><td>${pc(tot('le'), sched)}</td><td>${tot('ncns')}</td><td>${pc(tot('ncns'), sched)}</td><td>${sched}</td></tr>`;
+    body.innerHTML = items.map(p => `<tr><td>${esc(p.title)}</td><td>${p.co}</td><td>${pc(p.co, p.sched)}</td><td>${p.vl}</td><td>${pc(p.vl, p.sched)}</td><td>${p.late}</td><td>${pc(p.late, p.sched)}</td><td>${p.le}</td><td>${pc(p.le, p.sched)}</td><td>${p.sched}</td></tr>`).join('') +
+      `<tr style="font-weight:800"><td>Total</td><td>${tot('co')}</td><td>${pc(tot('co'), sched)}</td><td>${tot('vl')}</td><td>${pc(tot('vl'), sched)}</td><td>${tot('late')}</td><td>${pc(tot('late'), sched)}</td><td>${tot('le')}</td><td>${pc(tot('le'), sched)}</td><td>${sched}</td></tr>`;
   }
 }
 
