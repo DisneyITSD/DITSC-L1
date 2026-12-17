@@ -4958,7 +4958,7 @@ function buildRosterView() {
         supChg: (!!d && !!d.supervisor && d.supervisor !== r.Supervisor) || (!d?.supervisor && supAt(r.Name, date, r.Supervisor) !== r.Supervisor),
         sup: d?.supervisor || supAt(r.Name, date, r.Supervisor),
         note: d?.note || '',
-        att: attendanceFor(r, date, today, idx)
+        att: attendanceFor(r, date, today, idx, TRACKER_LATE_LEEWAY_MIN)
       };
     }), ph, days)
   })).filter(x =>
@@ -4967,7 +4967,7 @@ function buildRosterView() {
     (!onlyChanged || x.cells.some(c => c.shiftChg || c.supChg)))
     .sort((a, b) => a.r.Name.localeCompare(b.r.Name));
   /* Attendance numbers always use the EST month (same as Performance > Attendance tracker), even when the days are shown in PH time */
-  data.forEach(x => { x.est = ph ? days.map(date => attendanceFor(x.r, date, today, idx)) : x.cells.map(c => c.att); });
+  data.forEach(x => { x.est = ph ? days.map(date => attendanceFor(x.r, date, today, idx, TRACKER_LATE_LEEWAY_MIN)) : x.cells.map(c => c.att); });
 
   const view = $('rosterView').value, sel = $('rosterAgent'), prevAgent = sel.value;
   sel.innerHTML = data.map(x => `<option value="${esc(x.r.Name)}">${esc(x.r.Name)}</option>`).join('');
@@ -6616,7 +6616,7 @@ function downloadLbprr() {
    late / early is ignored; beyond that the day is counted as Late / Left early and the
    minutes are deducted from the hours worked. */
 const LOLI_GRACE_MIN = 10;
-const TRACKER_LATE_LEEWAY_MIN = 5;      // Attendance tracker tab only: up to this many minutes late is not tagged Late (more than this: the full minutes count)
+const TRACKER_LATE_LEEWAY_MIN = 5;      // Everywhere (tracker, calendars, summaries): up to this many minutes late is not tagged Late (more than this: the full minutes count)
 const NCNS_AUTO_FROM = '2026-11-01';   // auto-NCNS only applies from this date on; earlier dates are never auto-tagged
 function parseLoliDate(v) {
   const s = clean(v);
@@ -6893,7 +6893,7 @@ function attendanceBase(r, date, today, idx) {
 /* Lite dashboard: attendance comes from the Called Off tab only. A scheduled day is Present unless the agent has a record there (called off, NCNS, late / left early);
    the LOLI log-in / log-out data is not used (no lateness, short hours or automatic NCNS from log-ins). Set to false to use the log-in data again. */
 const NO_LOGIN_TIMES = true;
-function attendanceFor(r, date, today, idx, leeway = 0) {      // leeway = minutes late that are forgiven (only the Attendance tracker tab passes it)
+function attendanceFor(r, date, today, idx, leeway = TRACKER_LATE_LEEWAY_MIN) {      // leeway = minutes late that are forgiven (5 by default, so every attendance number in the dashboard uses the same rule)
   const x = attendanceBase(r, date, today, idx);
   const half = !['leave', 'off'].includes(x.kind) ? halfFor(r.Name, date, x.shift) : null;      // half-day PTO: only the other half is expected
   const eShift = half ? half.workShift : x.shift, endShift = half && half.side === 2 ? eShift : x.shift;
