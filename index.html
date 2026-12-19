@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DITSC L1 - Operation Center</title>
+<title>DITSC L1 | Operations Center</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://docs.google.com" crossorigin>
@@ -1403,7 +1403,7 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
 <aside class="side">
   <div class="brand" title="One Team. One Goal. Endless Magic.">
     <img src="logo.gif" class="logo" alt="Logo" onerror="this.style.display='none'">
-    <div><div class="title">DITSC L1</div><div class="subtitle" id="teamSubtitle">Phone</div></div>
+    <div><div class="title">DITSC L1 | Operations Center</div><div class="subtitle" id="teamSubtitle">Phone</div></div>
   </div>
   <nav class="tabs" aria-label="Main">
     <div class="nav-group" data-group="Overview">
@@ -3096,7 +3096,7 @@ function syncTeamButtons() {
   document.querySelectorAll('.team-seg button').forEach(b => { const on = b.dataset.team === curTeam; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const l = $('teamLbl'); if (l) l.textContent = TEAM_LABEL[curTeam] || '';
   const st = $('teamSubtitle'); if (st) st.textContent = curTeam;
-  document.title = 'DITSC L1 - Operation Center';
+  document.title = 'DITSC L1 | Operations Center';
 }
 function setTeam(t) {
   if (t === curTeam) return;
