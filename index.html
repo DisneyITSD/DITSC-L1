@@ -9734,5 +9734,25 @@ c.before(b);paint();
 setInterval(()=>{if(hidden)paint();},3000);
 })();
 </script>
+<script id="agsum-copy-js">
+(function(){
+const c=document.querySelector('#agentSumTab > .controls');if(!c)return;
+const say=m=>{if(typeof toast==='function')toast(m);};
+const b=document.createElement('button');b.type='button';b.className='present-btn';b.id='agSumCopyBtn';b.textContent='📋 Copy summary';b.title="Copy this agent's summary as text";
+c.appendChild(b);
+const clean=t=>String(t||'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+function build(){const name=(document.getElementById('agSumAgent')||{}).value;if(!name)return null;
+  const mb=document.getElementById('agSumMonthBtn'),month=mb?mb.textContent.replace('▾','').trim():'';
+  const parts=[`${name}${month?' - '+month:''}`];
+  const cal=document.getElementById('agSumCal');
+  if(cal){const k=[...cal.querySelectorAll('*')].filter(e=>/Attendance this month/i.test(e.innerText||'')&&!(/\bMON\b[\s\S]*\bTUE\b/.test(e.innerText||''))).sort((a,z)=>z.innerText.length-a.innerText.length)[0];if(k)parts.push(k.innerText);}
+  const k2=document.getElementById('kpiCardAgent');if(k2&&k2.innerText.trim())parts.push(k2.innerText);
+  const body=document.getElementById('agSumBody');if(body&&body.innerText.trim())parts.push(body.innerText);
+  return clean(parts.join('\n\n'));}
+async function copy(t){try{await navigator.clipboard.writeText(t);return true;}catch(e){}
+  const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}a.remove();return ok;}
+b.onclick=async()=>{const t=build();if(!t){say('Pick an agent first');return;}say(await copy(t)?'Summary copied':'Could not copy');};
+})();
+</script>
 </body>
 </html>
