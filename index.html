@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DITSC L1 - Operations Center</title>
+<title>DITSC L1 - Operation Center</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://docs.google.com" crossorigin>
@@ -9681,16 +9681,15 @@ const link=(id)=>[...document.querySelectorAll('nav.tabs a.tab-btn[data-tab]')].
 const title=a=>{if(!a)return'';const c=a.cloneNode(true);c.querySelectorAll('.pin,svg').forEach(x=>x.remove());return a.dataset.title||c.textContent.trim().replace(/\s+/g,' ');};
 const nav=document.querySelector('nav.tabs');let box=null;
 function render(){if(!nav)return;if(!box){box=document.createElement('div');box.id='pinRecent';nav.prepend(box);}
-  const pins=get('sup_pins'),rec=get('sup_recent').filter(i=>!pins.includes(i)).slice(0,4);
+  const pins=get('sup_pins');
   const row=(id,on)=>{const a=link(id);return a&&!a.hidden?`<a class="tab-btn" href="#${id}" data-tab="${id}">${esc(title(a))}<span class="pin${on?' on':''}" data-pin="${id}" title="${on?'Unpin':'Pin'}">${on?'★':'☆'}</span></a>`:'';};
-  const P=pins.map(i=>row(i,1)).join(''),R=rec.map(i=>row(i,0)).join('');
-  box.innerHTML=(P?'<div class="ph">⭐ Pinned</div>'+P:'')+(R?'<div class="ph">🕘 Recent</div>'+R:'');}
+  const P=pins.map(i=>row(i,1)).join('');
+  box.innerHTML=P?'<div class="ph">⭐ Pinned</div>'+P:'';}
 function stars(){document.querySelectorAll('nav.tabs a.tab-btn[data-tab]').forEach(a=>{if(a.closest('#pinRecent')||a.querySelector('.pin'))return;
   const s=document.createElement('span');s.className='pin';s.dataset.pin=a.dataset.tab;s.textContent='☆';s.title='Pin to the top of the menu';a.appendChild(s);});}
 document.addEventListener('click',e=>{const p=e.target.closest('.pin[data-pin]');if(!p)return;e.preventDefault();e.stopPropagation();
   const id=p.dataset.pin;let pins=get('sup_pins');pins=pins.includes(id)?pins.filter(x=>x!==id):[id].concat(pins).slice(0,6);put('sup_pins',pins);paint();},true);
 function paint(){stars();const pins=get('sup_pins');document.querySelectorAll('nav.tabs .pin[data-pin]').forEach(p=>{if(p.closest('#pinRecent'))return;const on=pins.includes(p.dataset.pin);p.classList.toggle('on',on);p.textContent=on?'★':'☆';});render();}
-const _show=window.showTab;if(typeof _show==='function')window.showTab=function(id){if(!FORMS.has(id)&&link(id)){put('sup_recent',[id].concat(get('sup_recent').filter(x=>x!==id)).slice(0,8));setTimeout(render,0);}return _show.apply(this,arguments);};
 paint();
 const rb=document.getElementById('refreshBtn');
 if(rb){const u=document.createElement('span');u.id='updAgo';rb.before(u);
