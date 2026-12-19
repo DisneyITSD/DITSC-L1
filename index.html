@@ -1081,13 +1081,7 @@ html,body{height:100%}
 /* Title slide: dark teal with three overlapping circles (works in light and dark mode) */
 .wr-slide.wr-cover{position:relative;overflow:hidden;padding:0;border:0;background:#0f3b4c;color:#fff;aspect-ratio:16/9;min-height:420px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .wr-slide.wr-cover.on{display:flex;align-items:center}
-html[data-theme=dark] .wr-slide.wr-cover{box-shadow:0 0 0 1px #2f5666}
-.wr-cover-txt{position:relative;z-index:1;padding:0 6%;max-width:62%}
-.wr-cover-txt small{display:block;margin-bottom:14px;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.72)}
-.wr-cover-txt h1{margin:0 0 18px;font-family:Cambria,Georgia,"Times New Roman",serif;font-size:clamp(34px,5.2vw,64px);line-height:1.12;font-weight:700;color:#fff}
-.wr-cover-txt p{margin:0;font-size:clamp(15px,1.7vw,22px);color:rgba(255,255,255,.9)}
-.wr-cover-txt p + p{margin-top:6px;color:rgba(255,255,255,.7)}
-.wr-circles i{position:absolute;border-radius:50%;aspect-ratio:1/1;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html[data-theme=dark] .wr-slide.wr-cover{box-shadow:0 0 0 1px #2f5666}.wr-circles i{position:absolute;border-radius:50%;aspect-ratio:1/1;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .wr-circles .c1{left:71.5%;top:13.5%;height:46.5%;background:#0e7c86}
 .wr-circles .c2{left:81.5%;top:46%;height:35.5%;background:rgba(242,166,90,.68)}
 .wr-circles .c3{left:74%;top:61%;height:30%;background:rgba(107,143,179,.62)}
@@ -3104,19 +3098,6 @@ function setTeam(t) {
   applyTeamFilter(); syncTeamButtons(); renderAll();
   ssUrlWrite();
 }
-function daSecs(v) {                                  // "0:19:35" -> 1175, "19:35" -> 1175, 0.0136 (day fraction) -> 1175
-  if (v == null || v === '') return null;
-  if (typeof v === 'number') return v < 1 ? Math.round(v * 86400) : v;
-  const t = String(v).trim(); if (!t) return null;
-  if (/^\d+(\.\d+)?$/.test(t)) { const n = parseFloat(t); return n < 1 ? Math.round(n * 86400) : n; }
-  const p = t.split(':').map(Number);
-  if (p.some(isNaN)) return null;
-  return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p.length === 2 ? p[0] * 60 + p[1] : null;
-}
-function daDate(v) {                                  // "2026/11/01" or "2026-11-01" or "11/1/2026"
-  const t = String(v ?? '').trim(), m = t.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
-  return m ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : normalizeDate(t);
-}
 
 /* QA tab: Analyst Name | Supervisor | CallDate | TicketNumber | Notes | Score | ... */
 const loadQA = () => guard('qa', "Couldn't load the QA tab", async () => {
@@ -4183,10 +4164,6 @@ function annAudience(a) {
 }
 /* Team of a sheet announcement: the "Team" column (form question: All teams / a supervisor's name; several names separated by commas).
    Blank or "All" = every team. */
-function annTeamRaw(a) {
-  const k = Object.keys(a || {}).find(x => /^team/i.test(String(x).trim()));
-  return k ? String(a[k] || '').trim() : annAudienceRaw(a);      // one combined "Audience" question (supervisor's name / For All / For Supervisors Only) works as the team too
-}
 /* Site of a sheet announcement: the "Site" column (form question: All sites / Cebu / Pasay; several separated by commas).
    Blank or "All" = every site, so older announcements without the column keep showing everywhere. */
 function annSiteRaw(a) {
@@ -9699,9 +9676,6 @@ if(rb){const u=document.createElement('span');u.id='updAgo';rb.before(u);
 })();
 </script>
 <style id="mobile-notes-css">
-.cn-box{margin-top:18px;border:1px solid var(--border,#d9dde4);border-radius:10px;padding:12px 14px}
-.cn-box h4{margin:0 0 6px;font-size:14px}.cn-item{border-top:1px solid var(--line,#e5e7eb);padding:7px 0;font-size:13px}.cn-item:first-of-type{border-top:0}
-.cn-item small{color:var(--muted,#6b7280)}.cn-box .ag-btn{margin-top:8px}
 #dmOpen{font-size:12px;margin:0 8px 0 auto;text-decoration:none;color:var(--blue,#2f5bea);white-space:nowrap}
 #mbar{display:none}
 @media(max-width:900px){
@@ -9725,28 +9699,6 @@ if(rb){const u=document.createElement('span');u.id='updAgo';rb.before(u);
 </style>
 <script id="mobile-notes-js">
 (function(){
-/* ---- coaching notes: connect these three after the Google Form exists (see reply) ---- */
-const COACH_FORM_URL='';          /* the form's .../viewform link */
-const COACH_AGENT_ENTRY='';       /* e.g. entry.1234567890 (Agent question, from Get pre-filled link) */
-const COACH_SHEET='Coaching Notes';/* name of the form's response tab */
-const nz=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function csv(t){const R=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
-  if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++;}else q=false;}else f+=c;}
-  else if(c=='"')q=true;else if(c==','){r.push(f);f='';}else if(c=='\n'){r.push(f);R.push(r);r=[];f='';}else if(c!='\r')f+=c;}
-  if(f||r.length){r.push(f);R.push(r);}return R;}
-let cache={t:0,rows:[]};
-async function notes(){if(Date.now()-cache.t<60000)return cache.rows;
-  const u=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(COACH_SHEET)}`;
-  const rows=csv(await (await fetch(u)).text()).slice(1);cache={t:Date.now(),rows};return rows;}
-function addNotes(name){const d=document.getElementById('agDrawer');const at=d&&d.querySelector('.ag-actions');if(!at||d.querySelector('.cn-box'))return;
-  const b=document.createElement('div');b.className='cn-box';at.before(b);
-  if(!COACH_FORM_URL){b.innerHTML='<h4>📝 Coaching notes</h4><small>Not connected yet. Add the Google Form link in the dashboard file to turn this on.</small>';return;}
-  b.innerHTML='<h4>📝 Coaching notes</h4><div class="cn-list"><small>Loading…</small></div><button type="button" class="ag-btn">+ Add note</button>';
-  b.querySelector('button').onclick=()=>{let u=COACH_FORM_URL.split('?')[0]+'?embedded=true';if(COACH_AGENT_ENTRY)u+='&'+COACH_AGENT_ENTRY+'='+encodeURIComponent(name);agDrawerClose();setTimeout(()=>openPopupForm('📝 Coaching note · '+name,u,''),0);};
-  notes().then(rows=>{const mine=rows.filter(r=>nz(r[1]).replace(/\W/g,'')===nz(name).replace(/\W/g,'')||(typeof normName==='function'&&normName(r[1])===normName(name))).reverse().slice(0,5);
-    b.querySelector('.cn-list').innerHTML=mine.length?mine.map(r=>`<div class="cn-item"><small>${esc((r[0]||'').split(' ')[0])}${r[2]?' · '+esc(r[2]):''}</small><br>${esc(r[3]||'')}</div>`).join(''):'<small>No notes yet.</small>';
-  }).catch(()=>{b.querySelector('.cn-list').innerHTML='<small>Could not load notes.</small>';});}
-const _o=window.ssOpenAgent;if(typeof _o==='function')window.ssOpenAgent=function(n){const x=_o.apply(this,arguments);try{addNotes(n);}catch(e){console.warn(e);}return x;};
 /* ---- mobile bottom bar ---- */
 const bar=document.createElement('div');bar.id='mbar';bar.setAttribute('role','navigation');
 bar.innerHTML='<button data-g="Overview"><span>🏠</span>Overview</button><button data-g="Schedule &amp; coverage"><span>📅</span>Schedule &amp; Coverage</button><button data-g="Attendance"><span>🗓️</span>Attendance</button><button data-g="Performance"><span>📊</span>Performance</button><button data-g="Help"><span>❓</span>Help</button>';
