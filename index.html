@@ -307,13 +307,10 @@ html[data-theme=dark] .cal-ut b.ut-red{background:#7f1d1d;color:#fecaca}
 .dm-note{padding:10px 14px 0;overflow:auto;max-height:34%;flex:none}
 .dm-note[hidden]{display:none}
 .dm-note .note{margin:0}
-.cal-note.cal-pct{opacity:1;font-weight:700;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;box-sizing:border-box;max-width:100%;min-width:0;margin:3px 0 6px;padding:4px 8px;border-radius:9px;border-left:4px solid currentColor;background:rgba(255,255,255,.55)}
-.cal-note.cal-pct .pv{font-size:17px;line-height:1.1;font-weight:800;letter-spacing:-.2px}
-.cal-note.cal-pct .pl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.2px;opacity:.85;white-space:nowrap}
-.cal-note.cal-pct .pi{font-size:12px}
-.cal-note.cal-pct.st-present{color:#1b5e20;background:rgba(76,175,80,.22)}
-.cal-note.cal-pct.st-partial{color:#bf360c;background:rgba(255,152,0,.26)}
-.cal-note.cal-pct.st-absent{color:#b71c1c;background:rgba(244,67,54,.2)}
+.cal-note.cal-pct{opacity:1;font-weight:700;background:none}
+.cal-note.cal-pct.st-present{color:#2e7d32}
+.cal-note.cal-pct.st-partial{color:#e65100}
+.cal-note.cal-pct.st-absent{color:#c62828}
 .trk-info{margin:0 0 12px;font-size:12.5px;line-height:1.5}
 .trk-info .ti-title{font-weight:700;color:var(--navy);margin:0 0 6px}
 .trk-info .ti-row{display:flex;align-items:center;gap:10px;margin:0 0 5px;flex-wrap:wrap}
@@ -4856,14 +4853,13 @@ function rosterCalendarHtml({ r, cells, est }, today, ph) {
     const changed = c.shiftChg || c.supChg;
     if (changed) chg++;
     const time = !p ? 'OFF' : ph ? phRange(c.estDate || c.date, p[0], len) + ' PH' : convertShiftRange(c.shift) + ' EST';
-    return `<div class="cal-day st-${a.kind === 'partial' && dayPctHtml(a).includes('>100.0%</b>') ? 'present has-short' : a.kind}${changed ? ' chg-out' : ''}${c.date === today ? ' is-today' : ''}" title="${esc(actualTip(a))}">
+    return `<div class="cal-day st-${a.kind === 'partial' && dayPctHtml(a).includes(' 100.0% attendance') ? 'present has-short' : a.kind}${changed ? ' chg-out' : ''}${c.date === today ? ' is-today' : ''}" title="${esc(actualTip(a))}">
       <div class="cal-num">${parseYMD(c.date).getDate()}</div>
-      ${dayPctBadge(a)}
       <div class="cal-status">${c.shiftChg ? '🔁 ' : ''}${time}</div>
       ${a.kind === 'off' ? '' : `<div class="cal-status cal-short" style="font-size:11px">${d.icon} ${esc(d.text)}</div>`}
       ${d.missed ? `<div class="cal-note cal-short">${esc(missedText(d))}</div>` : ''}
       ${calActualHtml(a, c, ph)}
-      ${d.loggedHrs != null ? `<div class="cal-note${d.gapMin ? ' cal-short' : ''}">⏱ ${fmtHrs(d.loggedHrs)} hrs logged${d.gapMin ? ` · ${fmtHrs(d.gapMin / 60)} logged out` : ''}</div>` : ''}${a.shortDisputed ? '<div class="cal-note">✅ Lost hours dispute approved</div>' : ''}${a.otCovered ? `<div class="cal-note">➕ Extra time after the shift covered ${a.otCovered} min</div>` : ''}${halfNoteHtml(a)}
+      ${d.loggedHrs != null ? `<div class="cal-note${d.gapMin ? ' cal-short' : ''}">⏱ ${fmtHrs(d.loggedHrs)} hrs logged${d.gapMin ? ` · ${fmtHrs(d.gapMin / 60)} logged out` : ''}</div>` : ''}${a.shortDisputed ? '<div class="cal-note">✅ Lost hours dispute approved</div>' : ''}${a.otCovered ? `<div class="cal-note">➕ Extra time after the shift covered ${a.otCovered} min</div>` : ''}${dayPctHtml(a)}
       ${c.filler ? '' : utCalHtml(utMap, r.Name, c.estDate || c.date)}${otCalHtml(otMap, r.Name, c.estDate || c.date, ph)}${txCalHtml(r.Name, c.estDate || c.date, ph)}${shCalHtml(r.Name, c.estDate || c.date)}
       ${c.shiftChg ? `<div class="cal-note">Was ${isOff(c.base) ? 'OFF' : convertShiftRange(c.base)}</div>` : ''}
       ${c.supChg ? `<div class="cal-note">Supervisor: ${esc(c.sup)}</div>` : ''}
@@ -5074,11 +5070,11 @@ function recActual(r, te) {
   let shift = real ? shiftFor(real, d) : '';
   if (!parseShift(shift)) shift = normShift(r['Shift Time']);
   const rec = parseShift(shift) ? loliFor(ag, d, shift) : null;
-  if (!rec) return { login: '', logout: '' };
-  const open = typeof loliOpen === 'function' && loliOpen(ag, rec);      // last session has no log-out yet: not a final log-out
+  const e = te && te.get(normName(r.Name) + '|' + d);
+  const open = !!rec && typeof loliOpen === 'function' && loliOpen(ag, rec);      // last session has no log-out yet: not a final log-out
   return {
-    login: rec.login != null ? loliClock(rec.login) : '',
-    logout: rec.logout != null && !open ? loliClock(rec.logout) : ''
+    login: rec && rec.login != null ? loliClock(rec.login) : recClock(e?.login || r['Actual Login Time']),
+    logout: rec && rec.logout != null && !open ? loliClock(rec.logout) : recClock(e?.logout || r['Actual Logout Time'])
   };
 }
 const recordCell = (r, c) => {
@@ -6953,7 +6949,7 @@ function attendanceFor(r, date, today, idx, leeway = TRACKER_LATE_LEEWAY_MIN) { 
         lg = Math.max(0, win - gap / 60);
         gapC = gap > 0 ? gap : 0;            // any time logged out during the shift (no leeway; the sheet's seconds are rounded up to the next minute)
       }
-      x.loggedHrs = lg;
+      x.loggedHrs = lg; x.calcHrs = win;      // calcHrs: hours inside the shift with only late / left early deducted (lost hours are not deducted from the %)
       x.gapMin = gapC;
       x.otCovered = coverLate + coverGap;                 // minutes of late / short hours covered by extra time after the shift
       /* The card still tells what happened (tag, minutes missed, hours logged / logged out); the attendance % already has the cover applied */
@@ -6998,7 +6994,7 @@ function attendanceFor(r, date, today, idx, leeway = TRACKER_LATE_LEEWAY_MIN) { 
   }
 
   x.exp = ['present', 'partial', 'absent'].includes(x.kind) ? exp : 0;      // leave, OFF and upcoming are excluded
-  x.worked = x.loggedHrs != null && ['present', 'partial'].includes(x.kind) ? x.loggedHrs
+  x.worked = x.calcHrs != null && ['present', 'partial'].includes(x.kind) ? x.calcHrs
            : x.kind === 'present' ? exp
            : x.kind === 'partial' ? Math.max(0, exp - x.missed / 60) : 0;
   return x;
@@ -7016,7 +7012,7 @@ function trackerSummary(info) {
   return c;
 }
 const trackerPct = c => c.pct == null ? '—' : c.pct.toFixed(1) + '%';
-const trackerShort = c => c.shortMin ? fmtHrs(c.shortMin / 60) : '—';      // total short hours as h:mm
+const trackerShort = c => { if (!c.shortMin) return '—'; const t = Math.round(c.shortMin * 60), p = n => String(n).padStart(2, '0'); return `${p(Math.floor(t / 3600))}:${p(Math.floor(t % 3600 / 60))}:${p(t % 60)}`; };      // total lost hours (time logged out during shifts) as HH:MM:SS
 
 /* "120 min missed" or "330 min missed (est. half shift)" */
 const missedText = x => x.missed ? `${x.missed} min missed${x.estimated ? ' (est. half shift)' : ''}` : '';
@@ -7026,13 +7022,12 @@ const fmtHrs = h => { const m = Math.round(h * 60); return Math.floor(m / 60) + 
 const actualTip = x => x.autoNcns ? 'NCNS - no log-in / log-out in LOLI Actual' : x.inTime || x.outTime ? `Log-in Time: ${x.inTime || '—'}${x.inDisputed ? ' (disputed)' : ''}\nLog-out Time: ${x.outTime || '—'}${x.outDisputed ? ' (disputed)' : ''}${x.loggedHrs != null ? `\nHours logged in the shift: ${fmtHrs(x.loggedHrs)} hrs` : ''}${x.gapMin ? `\nLogged out during shift: ${fmtHrs(x.gapMin / 60)} hrs` : ''}${(x.inDisputed || x.outDisputed) && x.disputedBy ? `\nDisputed by: ${x.disputedBy}` : ''}${(x.inDisputed || x.outDisputed) && x.disputeReason ? `\nDispute reason: ${x.disputeReason}` : ''}` : '';
 
 /* Daily attendance % shown in the calendar cells: hours worked ÷ hours expected for that day (leave, OFF and upcoming days have none) */
-const dayPctBadge = x => {
-  if (!x || !(x.exp > 0)) return '';
+const dayPctHtml = x => {
+  if (!x || !(x.exp > 0)) return halfNoteHtml(x);
   const pct = Math.min(100, (x.worked / x.exp) * 100);
   const band = pct >= 95 ? 'st-present' : pct >= 91 ? 'st-partial' : 'st-absent';
-  return `<div class="cal-note cal-pct ${band}" title="Hours worked ÷ hours expected for this day"><span class="pi">📊</span><b class="pv">${x.estimated ? '~' : ''}${pct.toFixed(1)}%</b></div>`;
+  return halfNoteHtml(x) + `<div class="cal-note cal-pct ${band}" title="Hours worked ÷ hours expected for this day">📊 ${x.estimated ? '~' : ''}${pct.toFixed(1)}% attendance</div>`;
 };
-const dayPctHtml = x => halfNoteHtml(x) + dayPctBadge(x);   // note + badge (the badge itself now sits at the top of the day cell)
 
 /* =====================================================================
    DISPUTE THIS DAY: opens the dispute form in a pop-up over the dashboard, with the supervisor, agent and shift date already filled in
@@ -7444,9 +7439,7 @@ function buildAgentSummary() {
     scCard('Calls Handled', '📞 Calls handled', true) +
     scCard('Tickets Opened', '🎫 Tickets opened', true);
   const mv = n => { const i = (scoreAll.find(x => x.name === n) || { i: -1 }).i; if (i < 0 || !myRow) return null; const v = myRow[i]; if (!v || /no data/i.test(v)) return null; const x = metricVal(v); return typeof x === 'number' ? x : null; };
-  /* Misroute RATE for the copy summary: misroutes / tickets opened (calls / chats for chat) x 100; a sheet that already gives a % is used as is */
-  const misRateCopy = () => { const ci = (scoreAll.find(x => x.name === 'Misroutes') || { i: -1 }).i; if (ci < 0 || !myRow) return null; const raw = myRow[ci]; if (!raw || /no data/i.test(raw)) return null; const cnt = metricVal(raw); if (typeof cnt !== 'number') return null; if (/%\s*$/.test(String(raw).trim())) return cnt; const bi = agsumFindCol(AR_MIS_BASE, keysAll); if (bi < 0) return null; const base = metricVal(myRow[bi]); return typeof base === 'number' && base > 0 ? cnt / base * 100 : null; };
-  window.agSumCopyData = { name: a.name, sup: a.sup, period: periodLabel, att: me.pct, qa: me.qa, wr: mv('Working Rate'), fcr: mv('FCR Count (First Contact Resolution)'), mis: mv('Misroutes'), misRate: misRateCopy() };
+  window.agSumCopyData = { name: a.name, sup: a.sup, period: periodLabel, att: me.pct, qa: me.qa, wr: mv('Working Rate'), fcr: mv('FCR Count (First Contact Resolution)'), mis: mv('Misroutes') };
 
   /* Overall Metric Scorecard: the same table as Performance > Metric Scorecard (the agent's month rows and a Total row for several months) */
   const sCell = (v, i, n) => { if (/no data/i.test(v || '')) return '<td class="nodata">No Data</td>'; const b = mcsBand(mcsHeads[i], v, n); return `<td${b ? ` class="kc-${b}"` : ''}>${esc(naDash(v)) || '—'}</td>`; };
@@ -7514,6 +7507,9 @@ function trackerShiftInfo(info) {
 }
 
 function trackerGridHtml(rows, monthOf, days, today) {
+  /* Days with only lost hours (SH): counted as Present (not in Late / Left early) and not deducted from the %; the cell shows a check in amber */
+  const monthOfAll = monthOf;
+  monthOf = r => monthOfAll(r).map(x => x.kind === 'partial' && x.code === 'SH' ? { ...x, kind: 'present', code: TRACKER_STATUS.present.icon, lostHrsDay: true } : x);
   if (!rows.length) return '<div class="empty" style="--c:#6c757d">No agents found</div>';
 
   if (trackerPctSort) {
@@ -7545,12 +7541,12 @@ function trackerGridHtml(rows, monthOf, days, today) {
       <td class="trk-sum" title="Called off / NCNS">${team.c.absent}</td>
       <td class="trk-sum" title="Leave">${team.c.leave}${halfTxt(team.c)}</td>
       <td class="trk-sum${trackerBand(team.c.pct)}" title="Team hours worked / hours expected">${trackerPct(team.c)}</td>
-      ${NO_LOGIN_TIMES ? '' : `<td class="trk-sum" title="Team total short hours (h:mm)">${trackerShort(team.c)}</td>`}
+      ${NO_LOGIN_TIMES ? '' : `<td class="trk-sum" title="Team total lost hours (HH:MM:SS)">${trackerShort(team.c)}</td>`}
       <td colspan="${days.length}"></td></tr>`;
 
   const body = rows.map(r => {
     const info = monthOf(r), c = trackerSummary(info), sh = trackerShiftInfo(info);
-    const cells = info.map(x => `<td class="trk-cell st-${x.kind}" title="${esc(trackerTip(x))}">${esc(x.code)}${x.estimated ? '*' : ''}${x.half ? '½' : ''}</td>`).join('');
+    const cells = info.map(x => `<td class="trk-cell st-${x.lostHrsDay ? 'partial' : x.kind}" title="${esc(trackerTip(x))}">${esc(x.code)}${x.estimated ? '*' : ''}${x.half ? '½' : ''}</td>`).join('');
     return `<tr class="${supClass(r.Supervisor)}" style="${supStyle(r.Supervisor)}">
       <td class="trk-agent">${esc(r.Name)}</td>
       <td class="trk-shift" title="${esc(sh.tip)}">${esc(sh.text)}${sh.varies ? ' 🔁' : ''}</td>
@@ -7560,12 +7556,12 @@ function trackerGridHtml(rows, monthOf, days, today) {
       <td class="trk-sum" title="Called off / NCNS">${c.absent}</td>
       <td class="trk-sum" title="Leave">${c.leave}${halfTxt(c)}</td>
       <td class="trk-sum${trackerBand(c.pct)}" title="Hours worked / hours expected (green 95%+, amber 91-94.9%, red below 91%)">${trackerPct(c)}</td>
-      ${NO_LOGIN_TIMES ? '' : `<td class="trk-sum" title="Total short hours: time logged out during the shift (h:mm)">${trackerShort(c)}</td>`}
+      ${NO_LOGIN_TIMES ? '' : `<td class="trk-sum" title="Total lost hours: time logged out during the shift (HH:MM:SS)">${trackerShort(c)}</td>`}
       ${cells}</tr>`;
   }).join('');
 
   return `<div class="panel"><div class="schedule-container"><table class="nosort trk-grid">
-    <thead><tr><th>👤 Agent</th><th title="Usual shift for the month (EST). 🔁 = shift changes during the month">🕒 Shift (EST)</th><th title="Expected days">Exp</th><th title="Present">✔</th><th title="Late / Left early">◐</th><th title="Called off / NCNS">✖</th><th title="Leave">🌴</th><th class="sortable" onclick="toggleTrackerPctSort()" title="Click to sort by attendance % (lowest first, highest first, then by name)">%${sortArrow}</th>${NO_LOGIN_TIMES ? '' : '<th title="Total short hours: time logged out during the shift (h:mm)">⏱ Short</th>'}${head}</tr></thead>
+    <thead><tr><th>👤 Agent</th><th title="Usual shift for the month (EST). 🔁 = shift changes during the month">🕒 Shift (EST)</th><th title="Expected days">Exp</th><th title="Present">✔</th><th title="Late / Left early">◐</th><th title="Called off / NCNS">✖</th><th title="Leave">🌴</th><th class="sortable" onclick="toggleTrackerPctSort()" title="Click to sort by attendance % (lowest first, highest first, then by name)">%${sortArrow}</th>${NO_LOGIN_TIMES ? '' : '<th title="Total lost hours: time logged out during the shift (HH:MM:SS)">⏱ Lost Hours</th>'}${head}</tr></thead>
     <tbody>${totalRow}${body}</tbody></table></div></div>`;
 }
 
@@ -8195,7 +8191,7 @@ function buildSsCurrent(bySup, q, idx, today) {
     lists.forEach((l, k) => by.set(k, l.reduce((x, y) => x + y, 0) / l.length));
     return by;
   };
-  const wrBy = mcsMonth('Working Rate'), fcrBy = mcsMonth('FCR Count (First Contact Resolution)'), misBy = mcsMonth('Misroutes'), misBaseBy = mcsMonth(AR_MIS_BASE);
+  const wrBy = mcsMonth('Working Rate'), fcrBy = mcsMonth('FCR Count (First Contact Resolution)'), misBy = mcsMonth('Misroutes');
   const misCol = agsumFindCol('Misroutes', mcsKeysAll);
   const misPct = misCol >= 0 && mcsRows.some(r => /%\s*$/.test(String(r[misCol] ?? '').trim()));   // the sheet gives Misroutes as a % rate: the 1.03% target applies
   const numOrNull = (m, k) => m.has(k) ? m.get(k) : null;
@@ -8204,8 +8200,7 @@ function buildSsCurrent(bySup, q, idx, today) {
     const info = days.map(d => attendanceFor(r, d, today, idx)), c = trackerSummary(info);
     const qs = qaBy.get(normName(r.Name)) || [], total = totalBy.has(normName(r.Name)) ? totalBy.get(normName(r.Name)) : null;
     const nk = normName(r.Name);
-    const a = { name: r.Name, sup: r.Supervisor || 'Unassigned', att: c.pct, qa: ssAvg(qs), audits: qs.length, wr: numOrNull(wrBy, nk), fcr: numOrNull(fcrBy, nk), mis: numOrNull(misBy, nk), misRate: null, total, rank: rankOf(total), low: [], info };
-    { const mb = numOrNull(misBaseBy, nk); a.misRate = a.mis == null ? null : misPct ? a.mis : (mb != null && mb > 0 ? a.mis / mb * 100 : null); }   // rate for the copy summary
+    const a = { name: r.Name, sup: r.Supervisor || 'Unassigned', att: c.pct, qa: ssAvg(qs), audits: qs.length, wr: numOrNull(wrBy, nk), fcr: numOrNull(fcrBy, nk), mis: numOrNull(misBy, nk), total, rank: rankOf(total), low: [], info };
     if (a.att != null && a.att < 95) a.low.push('Attendance');
     if (a.qa != null && a.qa < 95) a.low.push('QA');
     if (a.wr != null && a.wr < 75) a.low.push('Work Rate');
@@ -9749,7 +9744,7 @@ setInterval(()=>{if(hidden)paint();},3000);
 (function(){
 /* Coaching-log style summary: KPI | Target | Actual | Status. Side panel button = Performance Summary month; Agent Summary button = months ticked at the top of that tab. */
 const ROWS=[['Attendance','≥95%','att',1,v=>v>=95],['Call & Ticket Quality','≥95%','qa',1,v=>v>=95],
-  ['First Contact Resolution (FCR)','≥82%','fcr',2,v=>v>=82],['Work Rate','≥75%','wr',2,v=>v>=75],['Misroute Rate','<1.03%','misRate',2,v=>v<1.03]];
+  ['First Contact Resolution (FCR)','≥82%','fcr',2,v=>v>=82],['Work Rate','≥75%','wr',2,v=>v>=75],['Misroute Rate','<1.03%','mis',null,v=>v<1.03]];
 const say=m=>{if(typeof toast==='function')toast(m);};
 const E=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function model(v){return ROWS.map(([kpi,tg,k,d,ok])=>{const x=v[k];
@@ -9771,7 +9766,7 @@ async function out(head,v){const rows=model(v);
   const text=[head,'COACHING LOG','KPI\tTarget\tActual\tStatus (Met/Not Met)'].concat(rows.map(r=>[r.kpi,r.tg,r.act,r.st].join('\t'))).join('\n');
   say(await put(html(head,rows),text)?'Summary copied':'Could not copy');}
 window.agCopy=function(){const a=ssAgents.get(agDrawerName);if(!a)return;
-  out(`${a.name} (${a.sup}) - ${ssYmLabel(ssCtx.cym)}`,{att:a.att,qa:a.qa,fcr:a.fcr,wr:a.wr,misRate:a.misRate});};
+  out(`${a.name} (${a.sup}) - ${ssYmLabel(ssCtx.cym)}`,{att:a.att,qa:a.qa,fcr:a.fcr,wr:a.wr,mis:a.mis,misText:agVal(a,AG_MEASURES.find(m=>m.k==='mis'))});};
 window.agSumCopy=function(){const d=window.agSumCopyData;if(!d){say('Pick an agent first');return;}out(`${d.name} (${d.sup}) - ${d.period}`,d);};
 })();
 </script>
