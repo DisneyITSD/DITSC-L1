@@ -1635,10 +1635,10 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
 
 <!-- ============ DAILY SCHEDULE ============ -->
 <section class="tab-panel" id="scheduleTab" hidden>
-  <div class="view-hint">📅 Shifts, breaks, lunches and supervisor for each agent on the selected date, in EST or PH time.<br>Filter by supervisor or site, search an agent, and click a column title to sort.</div>
+  <div class="view-hint">📅 Shifts, breaks, lunches and supervisor for each agent on the selected date, in ET or PH time.<br>Filter by supervisor or site, search an agent, and click a column title to sort.</div>
   <div class="controls">
     <select id="scheduleTimezone" onchange="buildScheduleView()">
-      <option value="EST">EST</option>
+      <option value="EST">ET</option>
       <option value="PH">PH</option>
     </select>
     <input type="date" id="scheduleDate" onchange="buildScheduleView()">
@@ -1680,13 +1680,13 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
 
 <!-- ============ MONTHLY ROSTER ============ -->
 <section class="tab-panel" id="rosterTab" hidden>
-  <div class="view-hint">📊 Monthly calendar for one agent at a time (pick the agent above, ‹ › changes the month), in EST or PH time.<br>Each day shows the shift, the status and the day's attendance %; hover a day for any submitted log-in / log-out times. A purple outline 🔁 marks days changed from the weekly roster; tick Changed only to list agents with changes.</div>
+  <div class="view-hint">📊 Monthly calendar for one agent at a time (pick the agent above, ‹ › changes the month), in ET or PH time.<br>Each day shows the shift, the status and the day's attendance %; hover a day for any submitted log-in / log-out times. A purple outline 🔁 marks days changed from the weekly roster; tick Changed only to list agents with changes.</div>
   <div class="controls">
     <button type="button" onclick="shiftRosterMonth(-1)" title="Previous month">‹</button>
     <input type="month" id="rosterMonth" onchange="buildRosterView()">
     <button type="button" onclick="shiftRosterMonth(1)" title="Next month">›</button>
     <select id="rosterView" onchange="buildRosterView()"><option value="calendar">Agent calendar</option><option value="grid">All agents (grid)</option></select>
-    <select id="rosterTimezone" onchange="buildRosterView()"><option value="EST">EST</option><option value="PH">PH</option></select>
+    <select id="rosterTimezone" onchange="buildRosterView()"><option value="EST">ET</option><option value="PH">PH</option></select>
     <select id="rosterSupervisor" onchange="buildRosterView()"><option>All Supervisors</option></select>
     <select id="rosterAgent" onchange="buildRosterView()"></select>
     <input type="text" id="rosterSearch" placeholder="🔍 Search Agent..." onkeyup="buildRosterView()">
@@ -1901,7 +1901,7 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
 <details class="faq-q"><summary><span class="faq-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>Missing Agent Checker</summary><div class="faq-a"><p><b>What it shows:</b> Found Working, Missing and Unexpected agents.</p><p><b>How it works:</b> Turn on Live Mode, paste the Agent Name column from CXone, then click Check Missing Agents. Missing means on the Dashboard Working list but not in your paste. Unexpected is the opposite.</p></div></details>
   </div>
   <div class="panel faq-sec"><h3>Schedules &amp; Coverage</h3><p class="faq-a">Who is scheduled, when, and whether there are enough people.</p>
-<details class="faq-q"><summary><span class="faq-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M11 14h1v5"/></svg></span>Daily view</summary><div class="faq-a"><p><b>What it shows:</b> Shift, breaks, lunch and supervisor for each agent on a chosen date, in EST or PH time.</p><p><b>How it works:</b> Filter by supervisor or site, search an agent, or click a column title to sort.</p></div></details>
+<details class="faq-q"><summary><span class="faq-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M11 14h1v5"/></svg></span>Daily view</summary><div class="faq-a"><p><b>What it shows:</b> Shift, breaks, lunch and supervisor for each agent on a chosen date, in ET or PH time.</p><p><b>How it works:</b> Filter by supervisor or site, search an agent, or click a column title to sort.</p></div></details>
 <details class="faq-q"><summary><span class="faq-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg></span>Monthly View</summary><div class="faq-a"><p><b>What can I see here?</b><br>See your schedule, status, and Attendance % for each day of the month.</p><p><b>How do I use it?</b><br>Select an agent and use the ‹ or › buttons to switch months.</p><p><b>❓ FAQs</b></p><details class="faq-q"><summary>How is Attendance % calculated?</summary><div class="faq-a">Attendance % = Hours Worked ÷ Hours Expected.<br>A scheduled day counts as Present unless there is a Called Off, NCNS, Late or Left Early record. For Late or Left Early, the missed time from the submitted log-in or log-out time is deducted. If no time was submitted, half the shift is counted as missed.</div></details>
 <details class="faq-q"><summary>How are Called Off and NCNS counted?</summary><div class="faq-a">The day still counts as scheduled hours, but with 0 hours worked.</div></details>
 <details class="faq-q"><summary>Which days are not included?</summary><div class="faq-a">Scheduled OFF days, approved leaves, and future dates.</div></details>
@@ -1915,7 +1915,7 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
   <div class="panel faq-sec"><h3>Attendance</h3><p class="faq-a">Leave, absences, time away and attendance results.</p>
 <details class="faq-q"><summary><span class="faq-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></span>Leaves</summary><div class="faq-a"><p><b>What can I see here?</b><br>View leave records, including the agent, leave date, scheduled shift, and supervisor.</p><p><b>How do I use it?</b><br>Select a specific date or choose All Dates to view all leave records.</p></div></details>
 <details class="faq-q"><summary><span class="faq-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/></svg></span>Absenteeism</summary><div class="faq-a"><p><b>What can I see here?</b><br>View attendance issues such as Called Off, NCNS, Late or Running Late, and Early Out or Left Early.</p><p><b>How do I use it?</b><br>Select a specific date or choose All Dates to see all records.</p></div></details>
-<details class="faq-q"><summary><span class="faq-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M6 2v3M10 2v3M14 2v3"/></svg></span>Unavailable Time</summary><div class="faq-a"><p><b>What can I see here?</b><br>View time spent on breaks, lunch, overbreaks, over lunch, restroom, and project work, along with total logged-in hours.</p></div></details>
+<details class="faq-q"><summary><span class="faq-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M6 2v3M10 2v3M14 2v3"/></svg></span>Unavailable Time</summary><div class="faq-a"><p><b>What can I see here?</b><br>View time spent on breaks, lunch, overbreaks, over lunch, restroom, and project work, along with total logged-in hours. Restroom time is added to Break up to your 45-minute daily allowance. Only the time past it is shown under Restroom.</p></div></details>
 <details class="faq-q"><summary><span class="faq-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg></span>Attendance Tracker</summary><div class="faq-a"><p><b>What can I see here?</b><br>View Attendance % by agent for a selected week or month.</p><p><b>How does it work?</b><br>Attendance is based on Hours Worked vs. Hours Expected. Hover over a day for more details. You can also download the data as a CSV file.</p></div></details>
 <details class="faq-q"><summary><span class="faq-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9.5 14.5l5 5M14.5 14.5l-5 5"/></svg></span>Attendance Trend</summary><div class="faq-a"><p><b>What can I see here?</b><br>Track attendance trends such as Called Off, NCNS, Running Late, and Left Early over time.</p><p><b>How do I use it?</b><br>Choose to view the data by day, week, month, or a custom date range.</p></div></details>
   </div>
@@ -1989,7 +1989,7 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
     <div class="summary-box">📋 Records: <span id="lbprrCount">0</span></div>
   </div>
   <div class="ut-legend">
-    <span><i style="background:#fecaca"></i>Break 0:46:00 or more · Lunch 1:01:00 or more</span>
+    <span><i style="background:#fecaca"></i>Break 0:46:00 or more · Lunch 1:01:00 or more · Restroom past the 45-minute break allowance</span>
     <span><i style="background:#fef08a"></i>Total Logged-in Hours below 11:00:00</span>
     
   </div>
@@ -2270,7 +2270,7 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
   <div class="note amber" style="padding:15px;box-shadow:var(--shadow)">
     <h3 style="color:#b26a00">⚠️ Double-check before submitting</h3>
     <p style="margin:0">
-      Enter the time in <b>EST</b> and check <b>AM/PM</b>. Use the <b>shift start date</b> as the date.
+      Enter the time in <b>ET</b> and check <b>AM/PM</b>. Use the <b>shift start date</b> as the date.
       Submitting again for the same agent and date replaces the earlier time.
     </p>
   </div>
@@ -2300,7 +2300,7 @@ html[data-theme=dark] #arTable tr[class*="mo-"] td:not(.nodata){background:color
   <div class="note amber" style="padding:15px;box-shadow:var(--shadow)">
     <h3 style="color:#b26a00">⚠️ Before submitting</h3>
     <p style="margin:0">
-      Use the <b>shift start date</b> (EST) and enter times in <b>EST</b> with the correct <b>AM/PM</b>.
+      Use the <b>shift start date</b> (ET) and enter times in <b>ET</b> with the correct <b>AM/PM</b>.
       Fill in only the time you are disputing: the <b>log-in</b> time, the <b>log-out</b> time, or both. Always add a short reason and your name in <b>Submitted by</b>.
       Submitting again for the same agent and date replaces the earlier dispute. A dispute stays <b>pending</b> until it is approved.
     </p>
@@ -2448,9 +2448,9 @@ const ATT_OTHER = { code: 'CO', icon: '🚫', color: '#dc3545', label: 'Called O
    ===================================================================== */
 let estData = [], phData = [];
 let ptoList = [], ptoAllList = [], ptoHalfIdx = new Map(), calledOffList = [], announcementList = [], attTimeList = [], qaList = [];
-let disputeIdx = new Map();   // normalized agent + '|' + EST shift date -> { login, logout, reason, by }
+let disputeIdx = new Map();   // normalized agent + '|' + ET shift date -> { login, logout, reason, by }
 let disputeInfo = { rows: 0, pending: 0, rejected: 0, noStatus: false, error: '' };
-let shortIdx = new Map();     // normalized agent + '|' + EST shift date -> approved Short hours dispute { reason, by }
+let shortIdx = new Map();     // normalized agent + '|' + ET shift date -> approved Short hours dispute { reason, by }
 let loliInfo = { rows: 0, agents: 0, error: '', sample: '', workDate: false };
 let loliIdx = new Map();     // normalized agent name -> [{date, login, logout}] from the "LOLI Actual" tab
 let dailyMap = new Map();
@@ -2502,7 +2502,7 @@ function parseYMD(s) {
   return new Date(y, m - 1, d);
 }
 const dayName = dateStr => DAYS[parseYMD(dateStr).getDay()];
-/* Optional "Start Date" column on the roster tabs (EST / PH). Every day BEFORE that date counts as OFF everywhere (attendance,
+/* Optional "Start Date" column on the roster tabs (ET / PH). Every day BEFORE that date counts as OFF everywhere (attendance,
    stack ranking, coverage, daily / roster views), so a new hire's full schedule can be entered in advance. Blank = no restriction. */
 /* Optional "End Date" column (last day worked, inclusive, e.g. a resignation): every day AFTER it also counts as OFF. Blank = no end. */
 const afterEnd = (r, date) => !!(r && r.EndDate) && date > r.EndDate;
@@ -2550,7 +2550,7 @@ function parseShift(shift) {
   return (st == null || en == null) ? null : [st, en];
 }
 
-/* EST (America/New_York, DST-aware) clock minutes on a date -> Philippine time, AM/PM */
+/* ET (America/New_York, DST-aware) clock minutes on a date -> Philippine time, AM/PM */
 function nyOffsetMs(ms) {
   const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23',
     year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(ms));
@@ -2656,7 +2656,7 @@ const badge = t => `<span style="color:${t.color};font-weight:bold">${t.icon} ${
 
 const emptyItem = (color, text) => `<li class="empty" style="--c:${color}">${text}</li>`;
 const phLine = ph => ph ? `<br><small class="ph-time">${FLAG.ph}${ph} PH</small>` : '';
-const nameTimeItem = (cls, x) => `<li class="${cls}"><strong>${esc(x.name)}</strong>${x.lact ? ' <small>· Lactation Break</small>' : ''}<br><small>${x.time} EST</small>${phLine(x.ph)}</li>`;
+const nameTimeItem = (cls, x) => `<li class="${cls}"><strong>${esc(x.name)}</strong>${x.lact ? ' <small>· Lactation Break</small>' : ''}<br><small>${x.time} ET</small>${phLine(x.ph)}</li>`;
 const uniqueSupervisors = () => [...new Set([...estData.map(x => x.Supervisor), ...[...rosterHist.values()].flat().map(e => e.sup)].filter(Boolean))];
 
 function toggleDetails(card) {
@@ -2807,7 +2807,7 @@ async function loadAttendance() {
 const TIME_COLS = ['Break 1', 'Lunch', 'Break 2', 'Break 3', 'Lactation 1', 'Lactation 2'];
 
 /* Agents with two special 20-minute breaks. Their start times come from the optional "Lactation 1" and "Lactation 2"
-   columns of the schedule sheets (weekly roster EST / PH tabs and, if you use it, "Schedule By Date").
+   columns of the schedule sheets (weekly roster ET / PH tabs and, if you use it, "Schedule By Date").
    They show on the dashboard as "Lactation Break". */
 const LACTATION_AGENTS = ['Raquela Nicole Lareta', 'Crisma Vic Melecio', 'Erica Mae Villamor', 'Jieleen Villegas', 'Joanah Carl Anoling'];
 const LACTATION_MIN = 20;
@@ -2855,8 +2855,8 @@ function normalizeScheduleRow(r) {
   return o;
 }
 
-/* ---------- Schedule versions in the EST tab ----------
-   An agent can have SEVERAL rows in the EST (and PH) tab, each with its own "Start Date": the row with the latest Start Date that has
+/* ---------- Schedule versions in the ET tab ----------
+   An agent can have SEVERAL rows in the ET (and PH) tab, each with its own "Start Date": the row with the latest Start Date that has
    arrived is the schedule in use, older rows keep covering the days before it (so past attendance is never rewritten) and a row whose
    Start Date is in the future is applied automatically on that day. A blank Start Date on the oldest row means "always, until the next one".
    Rows of one agent that share the same Start Date (or a single row) are left exactly as before.
@@ -3711,7 +3711,7 @@ function getStatus(r, date, time) {
   if (!working) return null;
 
   const lunch = tm(r['Lunch']);
-  if (lunch != null && c >= lunch && c < lunch + 60) return 'Lunch';
+  if (lunch != null && c >= lunch && c < lunch + 60 && !lunchWorked(r.Name, otDayNum(date) * 1440 + c)) return 'Lunch';
 
   for (const k of breakList(r)) {
     if (c >= k.t && c < k.t + k.len) return 'Break';
@@ -3821,9 +3821,9 @@ function bySup(items, render) {
 
 /* =====================================================================
    OVERTIME  ("Overtime" tab: Agent Name | Shift Date | OT Start | OT End | OT Hours | Type)
-   Shift Date = the day the shift STARTED. Times are EST. One row per overtime.
+   Shift Date = the day the shift STARTED. Times are ET. One row per overtime.
    ===================================================================== */
-/* Break columns of the Overtime tab: Break 1 | Lunch | Break 2 | Break 3, each a range like "03:45 AM - 04:00 AM" (EST) */
+/* Break columns of the Overtime tab: Break 1 | Lunch | Break 2 | Break 3, each a range like "03:45 AM - 04:00 AM" (ET) */
 function otBrkParse(v) {
   const p = clean(v).split(/\s*[-\u2013\u2014]\s*|\s+to\s+/i);
   if (p.length < 2) return null;
@@ -3873,16 +3873,11 @@ function otRows(incTx) {
   return out.sort((a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name));
 }
 const otDayNum = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d) / 86400000; };
-/* Absolute window of one overtime row. After an OVERNIGHT shift ended (e.g. 7:00 AM) the overtime falls on the next calendar day. */
+/* Absolute window of one overtime row. The Date in the "Overtime" tab is the actual calendar day (ET) the overtime starts. */
 function otWindow(o) {
   if (o.start == null) return null;
-  const r0 = estData.find(x => normName(x.Name) === normName(o.name));
-  let off = 0;
-  if (r0) {
-    const p = parseShift(shiftFor(rowFor(r0, o.date), o.date));
-    if (p && p[1] < p[0] && o.start < (p[0] + p[1]) / 2) off = 1;
-  }
-  const startAbs = (otDayNum(o.date) + off) * 1440 + o.start;
+  const off = 0;
+  const startAbs = otDayNum(o.date) * 1440 + o.start;
   return { off, startAbs, endAbs: startAbs + Math.round(o.secs / 60) };
 }
 /* Overtime breaks as absolute minutes (same scale as otWindow) */
@@ -3890,7 +3885,7 @@ function otBrkAbs(o, startAbs) {
   return (o.brks || []).map(k => { const a = startAbs + ((k.t - o.start + 1440) % 1440); return { ...k, a, b: a + k.len }; });
 }
 const otBrkDay = (o, k, off) => off + Math.floor((o.start + ((k.t - o.start + 1440) % 1440)) / 1440);
-/* The overtime break running at absolute minute nowAbs (EST + PH text), or the next one starting within `soon` minutes */
+/* The overtime break running at absolute minute nowAbs (ET + PH text), or the next one starting within `soon` minutes */
 function otBreakAt(o, nowAbs, soon) {
   const w = otWindow(o); if (!w) return null;
   const k = otBrkAbs(o, w.startAbs).find(x => soon ? x.a > nowAbs && x.a <= nowAbs + soon && x.a < w.endAbs : x.a <= nowAbs && nowAbs < x.b);
@@ -3903,16 +3898,36 @@ const otMapBuild = () => {
   otRows().forEach(x => { const k = normName(x.name) + '|' + x.date; const e = m.get(k) || { secs: 0, rows: [] }; e.secs += x.secs; e.rows.push(x); m.set(k, e); });
   return m;
 };
+/* Monthly view only: post-shift overtime that follows an OVERNIGHT shift is shown on the day that shift started.
+   (The dashboard keeps it on the actual day.) Takes and returns a map of 'name|date' -> { secs, rows }. */
+/* Lunch OT: the agent works through the scheduled lunch, so they are not "on lunch" at that time. abs = day number * 1440 + minutes (ET) */
+function lunchWorked(name, abs) {
+  return otRows(true).some(o => { if (!/lunch/i.test(o.type) || normName(o.name) !== normName(name)) return false; const w = otWindow(o); return !!w && w.startAbs <= abs && abs < w.endAbs; });
+}
+function otShiftMap(src) {
+  const out = new Map();
+  src.forEach(e => e.rows.forEach(x => {
+    let date = x.date;
+    const r0 = /post|lunch/i.test(x.type) && x.start != null && estData.find(a => normName(a.Name) === normName(x.name));
+    if (r0) {
+      const prev = addDays(x.date, -1), p = parseShift(shiftFor(rowFor(r0, prev), prev));
+      if (p && p[1] < p[0] && x.start < (p[0] + p[1]) / 2) date = prev;
+    }
+    const k = normName(x.name) + '|' + date, t = out.get(k) || { secs: 0, rows: [] };
+    t.secs += x.secs; t.rows.push(x); out.set(k, t);
+  }));
+  return out;
+}
 /* Monthly view: overtime box inside a day */
 function otCalHtml(map, name, date, ph) {
   const o = map.get(normName(name) + '|' + date);
   if (!o) return '';
   const lines = o.rows.map(x => {
     const w = otWindow(x), dur = Math.round(x.secs / 60);
-    const rng = w ? (ph ? phRange(addDays(x.date, w.off), x.start, dur) + ' PH' : formatTimeRange(toHHMM(x.start), dur) + ' EST') : '';
+    const rng = w ? (ph ? phRange(addDays(x.date, w.off), x.start, dur) + ' PH' : formatTimeRange(toHHMM(x.start), dur) + ' ET') : '';
     return (rng || x.type ? `<small>${esc([rng, x.type].filter(Boolean).join(' · '))}</small>` : '') + otBrkHtml(x, ph, w ? w.off : 0);
   }).join('');
-  return `<div class="cal-ot"><div><span>⏱ Overtime</span><b>${fmtHrs(o.secs / 3600)}</b></div>${lines}</div>`;
+  return `<div class="cal-ot"><div><span>⏱ Overtime${o.rows.some(x => /post/i.test(x.type)) ? ' · Post Shift' : ''}</span><b>${fmtHrs(o.secs / 3600)}</b></div>${lines}</div>`;
 }
 /* Agents whose overtime is running at the selected time */
 function otActiveNow(date, mins) {
@@ -3939,7 +3954,7 @@ function renderOvertimeNow(date, mins, supFilter) {
     if (w.startAbs <= nowAbs && nowAbs < w.endAbs) { if (inTeamAt(o.name, nowAbs)) on.push(item); }
     else if (w.startAbs > nowAbs && w.startAbs <= nowAbs + 120 && inTeamAt(o.name, w.startAbs)) soon.push(item);
   });
-  const li = x => `<li><strong>${esc(x.name)}</strong> <small>· ${esc([x.type, x.hrs + ' hrs'].filter(Boolean).join(' · '))}</small><br><small>${x.time} EST</small>${phLine(x.ph)}</li>`;
+  const li = x => `<li><strong>${esc(x.name)}</strong> <small>· ${esc([x.type, x.hrs + ' hrs'].filter(Boolean).join(' · '))}</small><br><small>${x.time} ET</small>${phLine(x.ph)}</li>`;
   on.sort((a, b) => a.name.localeCompare(b.name)); soon.sort((a, b) => a.start - b.start || a.name.localeCompare(b.name));
   $('otList').innerHTML = on.length ? on.map(li).join('') : emptyItem('#7c3aed', '⏱ No one on overtime');
   $('otSoonList').innerHTML = soon.length ? soon.map(li).join('') : emptyItem('#7c3aed', '⏱ No upcoming overtime');
@@ -3947,7 +3962,7 @@ function renderOvertimeNow(date, mins, supFilter) {
 
 /* ===== TRANSFERS START =====
    TEMPORARY TEAM TRANSFERS  ("Transfers" tab: Date | Name | To Team | Start | End | Note)
-   Date = the day the agent's shift started, Start / End = EST. Only the TEAM changes inside the window: the agent keeps their own
+   Date = the day the agent's shift started, Start / End = ET. Only the TEAM changes inside the window: the agent keeps their own
    shift, breaks and lunch, and is counted in the To Team only while the window runs (the home team does not count them then). */
 let txCache = { raw: null, est: null, rows: [], by: new Map() };
 function txAll() {
@@ -3992,13 +4007,13 @@ const txEm = t => t === 'Chat' ? '💬' : '📞';
 function txCalHtml(name, date, ph) {
   const l = (txAll().by.get(normName(name)) || []).filter(x => x.date === date);
   return l.map(x => {
-    const rng = ph ? phRange(x.sd, x.startTod, x.dur) + ' PH' : formatTimeRange(toHHMM(x.startTod), x.dur) + ' EST';
+    const rng = ph ? phRange(x.sd, x.startTod, x.dur) + ' PH' : formatTimeRange(toHHMM(x.startTod), x.dur) + ' ET';
     return `<div class="cal-tx"><div><span>🔁 ${esc(x.from)} → ${esc(x.to)}</span></div><small>${rng}${x.note ? ' · ' + esc(x.note) : ''}</small></div>`;
   }).join('');
 }
 function txDayHtml(name, date) {
   return (txAll().by.get(normName(name)) || []).filter(x => x.date === date)
-    .map(x => `<br><small style="opacity:.9">🔁 → ${esc(x.to)} · ${formatTimeRange(toHHMM(x.startTod), x.dur)} EST</small>`).join('');
+    .map(x => `<br><small style="opacity:.9">🔁 → ${esc(x.to)} · ${formatTimeRange(toHHMM(x.startTod), x.dur)} ET</small>`).join('');
 }
 /* Dashboard panel: transfers running now and the ones starting within 2 hours (for the team on screen) */
 function renderTransfersNow(date, mins, supFilter) {
@@ -4013,7 +4028,7 @@ function renderTransfersNow(date, mins, supFilter) {
     const it = { name: x.name, start: x.startAbs, label: `${txEm(x.from)} ${x.from} → ${txEm(x.to)} ${x.to}`, time: formatTimeRange(toHHMM(x.startTod), x.dur), ph: phRange(x.sd, x.startTod, x.dur), note: x.note };
     if (x.startAbs <= nowAbs && nowAbs < x.endAbs) on.push(it); else if (x.startAbs > nowAbs && x.startAbs <= nowAbs + 120) soon.push(it);
   });
-  const li = x => `<li><strong>${esc(x.name)}</strong> <small>· ${esc(x.label)}${x.note ? ' · ' + esc(x.note) : ''}</small><br><small>${x.time} EST</small>${phLine(x.ph)}</li>`;
+  const li = x => `<li><strong>${esc(x.name)}</strong> <small>· ${esc(x.label)}${x.note ? ' · ' + esc(x.note) : ''}</small><br><small>${x.time} ET</small>${phLine(x.ph)}</li>`;
   on.sort((a, b) => a.name.localeCompare(b.name)); soon.sort((a, b) => a.start - b.start || a.name.localeCompare(b.name));
   $('txList').innerHTML = on.length ? on.map(li).join('') : emptyItem('#0d6efd', '🔁 No transfers right now');
   $('txSoonList').innerHTML = soon.length ? soon.map(li).join('') : emptyItem('#0d6efd', '🔁 No upcoming transfers');
@@ -4077,7 +4092,7 @@ function runLookupRaw() {
       if (k.t > mins && k.t <= mins + 30) upBreaks.push({ name: r.Name, sup: r.Supervisor, time: fmtAMPM(toHHMM(k.t)), ph: phTime(date, k.t), lact: k.lact });
     });
     const lt = tm(r['Lunch']);
-    if (lt != null && lt > mins && lt <= mins + 30) upLunches.push({ name: r.Name, sup: r.Supervisor, time: fmtAMPM(toHHMM(lt)), ph: phTime(date, lt) });
+    if (lt != null && lt > mins && lt <= mins + 30 && !lunchWorked(r.Name, otDayNum(date) * 1440 + lt)) upLunches.push({ name: r.Name, sup: r.Supervisor, time: fmtAMPM(toHHMM(lt)), ph: phTime(date, lt) });
 
     w.push({ name: r.Name, sup: r.Supervisor, type: st.toLowerCase(), tx: txFrom });
     if (listed) dupListed++;
@@ -4510,7 +4525,7 @@ function phoneSlotsRaw(date, step = 15) {
       [...breakList(row).map(k => [k.t, k.lact ? 'x' : 'b', k.len]), [tm(row['Lunch']), 'l', 60]].forEach(([t, type, len]) => {
         if (t == null) return;
         const at = [t - 1440, t, t + 1440].find(x => x >= s.start && x < s.end);
-        if (at != null) items.push({ type, start: at, end: at + len });
+        if (at != null && !(type === 'l' && lunchWorked(r.Name, otDayNum(date) * 1440 + at))) items.push({ type, start: at, end: at + len });
       });
     });
     return { name: r.Name, shifts, items };
@@ -4579,7 +4594,7 @@ function phoneWeekDataRaw(monday, f) {
 
           const at = [t - 1440, t, t + 1440].find(x => x >= s.start && x < s.end);
 
-          if (at != null) items.push({ start: at, end: at + len });
+          if (at != null && !(type === 'l' && lunchWorked(r.Name, otDayNum(ds) * 1440 + at))) items.push({ start: at, end: at + len });
 
         });
 
@@ -4761,7 +4776,7 @@ function buildScheduleView() {
 
   const rows = source
     .map(r => isPH ? (notEmployed(r, date) ? { ...r, [day]: 'OFF' } : r) : rowFor(r, date))
-    .map(r => r.Site ? r : { ...r, Site: siteByName.get(normName(r.Name)) || dailyFor(r, date)?.site || '' })   // PH tab may have no Site column: borrow it from the EST roster
+    .map(r => r.Site ? r : { ...r, Site: siteByName.get(normName(r.Name)) || dailyFor(r, date)?.site || '' })   // PH tab may have no Site column: borrow it from the ET roster
     .filter(r => (sup === ALL || r.Supervisor === sup) && (site === siteAll || r.Site === site) && (!q || up(r.Name).includes(q)))
     .map(r => ({ r, shift: r[day] || 'OFF', ...getAgentState(r, day, date) }));
 
@@ -4819,7 +4834,7 @@ function rosterPick(name) {
   buildRosterView();
 }
 
-/* Actual log-in / log-out printed in the calendar cell (EST, or converted to PH time when the PH view is on) */
+/* Actual log-in / log-out printed in the calendar cell (ET, or converted to PH time when the PH view is on) */
 function calActualHtml(a, c, ph) {
   if (a.autoNcns) return '<div class="cal-note cal-act">❌ No log-in / log-out (NCNS)</div>';
   if (!a.inTime && !a.outTime) return '';
@@ -4827,13 +4842,13 @@ function calActualHtml(a, c, ph) {
   const inM = parseClock(a.inTime), outM = parseClock(a.outTime);
   const show = (txt, m, off) => !txt ? '—' : ph && m != null ? phTime(date, m + off) : txt;
   const outOff = inM != null && outM != null && outM < inM ? 1440 : 0;      // overnight shift: log-out is the next day
-  const zone = ph ? 'PH' : 'EST';
+  const zone = ph ? 'PH' : 'ET';
   return `<div class="cal-note cal-act">🟢 In: ${esc(show(a.inTime, inM, 0))}${a.inDisputed ? ' (disputed)' : ''}</div>`
        + `<div class="cal-note cal-act">🔴 Out: ${esc(show(a.outTime, outM, outOff))}${a.outDisputed ? ' (disputed)' : ''}${a.outTime ? ' ' + zone : ''}</div>`
        + ((a.inDisputed || a.outDisputed) && a.disputedBy ? `<div class="cal-note cal-act">📝 Disputed by ${esc(a.disputedBy)}</div>` : '');
 }
 
-/* Unavailable-time lines for one calendar day (Break, Lunch, Restroom, Project from the LBPRR sheet; date = EST shift date).
+/* Unavailable-time lines for one calendar day (Break, Lunch, Restroom, Project from the LBPRR sheet; date = ET shift date).
    Only called for days with a scheduled shift, so OFF days (and the PH view's empty days) never pick up another shift's break / lunch. */
 const UT_CAL_LABELS = { brk: '☕ Break', lunch: '🍽️ Lunch', rest: '🚻 Restroom', proj: '📁 Project' };
 function utCalHtml(map, name, date) {
@@ -4930,7 +4945,7 @@ setInterval(syncHolidays, 12 * 60 * 60 * 1000);
 
 function rosterCalendarHtml({ r, cells, est }, today, ph) {
   const utMap = new Map(lbprrRows().map(x => [normName(x.name) + '|' + x.date, x]));
-  const otMap = otMapBuild();
+  const otMap = otShiftMap(otMapBuild());
   const lead = (parseYMD(cells[0].date).getDay() + 6) % 7;
   const dows = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<div class="cal-dow">${d}</div>`).join('');
   let chg = 0;
@@ -4940,7 +4955,7 @@ function rosterCalendarHtml({ r, cells, est }, today, ph) {
     const len = p ? (p[1] <= p[0] ? p[1] + 1440 - p[0] : p[1] - p[0]) : 0;
     const changed = c.shiftChg || c.supChg;
     if (changed) chg++;
-    const time = !p ? 'OFF' : ph ? phRange(c.estDate || c.date, p[0], len) + ' PH' : convertShiftRange(c.shift) + ' EST';
+    const time = !p ? 'OFF' : ph ? phRange(c.estDate || c.date, p[0], len) + ' PH' : convertShiftRange(c.shift) + ' ET';
     return `<div class="cal-day st-${a.kind === 'partial' && dayPctHtml(a).includes(' 100.0% attendance') ? 'present has-short' : a.kind}${changed ? ' chg-out' : ''}${c.date === today ? ' is-today' : ''}" title="${esc(actualTip(a))}">
       <div class="cal-num">${parseYMD(c.date).getDate()}</div>
       <div class="cal-status">${c.shiftChg ? '🔁 ' : ''}${time}</div>
@@ -4963,11 +4978,11 @@ function rosterCalendarHtml({ r, cells, est }, today, ph) {
   const tile = (label, v, dur, cls) => {
     const s = tm(v); if (s == null) return '';
     const est = formatTimeRange(v, dur), phr = phRange(nowD, s, dur);
-    return `<div class="brk-tile ${cls}"><div class="brk-name">${label} · ${dur} min</div><div class="brk-main">${ph ? phr : est}</div><div class="brk-alt">${ph ? est + ' EST' : phr + ' PH'}</div></div>`;
+    return `<div class="brk-tile ${cls}"><div class="brk-name">${label} · ${dur} min</div><div class="brk-main">${ph ? phr : est}</div><div class="brk-alt">${ph ? est + ' ET' : phr + ' PH'}</div></div>`;
   };
   const head = `<div class="agent-sum">
     <div><div class="as-name">${esc(r.Name)}</div><div class="as-sup">${esc(r.Supervisor || 'Unassigned')}</div></div>
-    <div><div class="as-pct" style="color:${sm.pct == null ? 'inherit' : sm.pct >= 95 ? '#16a34a' : sm.pct >= 91 ? '#d97706' : '#dc2626'}">${trackerPct(sm)}</div><div class="as-lbl">Attendance this month${ph ? ' (EST days)' : ''}</div>
+    <div><div class="as-pct" style="color:${sm.pct == null ? 'inherit' : sm.pct >= 95 ? '#16a34a' : sm.pct >= 91 ? '#d97706' : '#dc2626'}">${trackerPct(sm)}</div><div class="as-lbl">Attendance this month${ph ? ' (ET days)' : ''}</div>
       <div class="as-sub">${sm.hoursWorked.toFixed(1)} / ${sm.hoursExp.toFixed(1)} hrs · ✔ ${sm.present} · ◐ ${sm.partial} · ✖ ${sm.absent} · 🌴 ${sm.leave}${halfTxt(sm)}${chg ? ' · 🔁 ' + chg + ' changed' : ''}</div>
       <div class="as-sub">🚻 Total restroom: <b>${fmtHMS(restHrs)}</b></div>
       <div class="as-sub">⏳ Lost Hours: <b>${fmtHMS(lostHrs)}</b></div>${otTotal > 0 ? `<div class="as-sub">⏱ Overtime: <b>${fmtHrs(otTotal / 3600)}</b></div>` : ''}</div>
@@ -4976,7 +4991,7 @@ function rosterCalendarHtml({ r, cells, est }, today, ph) {
   return `${head}<div class="panel"><div class="cal">${dows}${'<div></div>'.repeat(lead)}${days}</div></div>`;
 }
 
-/* Philippine calendar date (YYYY-MM-DD) of an EST clock time on an EST date */
+/* Philippine calendar date (YYYY-MM-DD) of an ET clock time on an ET date */
 function phDate(date, mins) {
   const [y, m, d] = date.split('-').map(Number);
   const local = Date.UTC(y, m - 1, d, 0, mins);
@@ -4986,11 +5001,11 @@ function phDate(date, mins) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(utc));
 }
 
-/* PH view: every shift sits on the PH date it STARTS on (an EST Thursday 8 PM shift is a PH Friday 9 AM shift) */
+/* PH view: every shift sits on the PH date it STARTS on (an ET Thursday 8 PM shift is a PH Friday 9 AM shift) */
 function rosterPhRemap(r, cells, ph, days) {
   if (!ph) return cells;
   const by = {}, offBy = {};
-  /* An OFF day has no start time, so it is placed on the PH calendar with the start of the agent's nearest working shift. It keeps its own EST date,
+  /* An OFF day has no start time, so it is placed on the PH calendar with the start of the agent's nearest working shift. It keeps its own ET date,
      so everything tied to that date (breaks, lunch, overtime...) follows the shift date instead of landing on the neighbouring PH day */
   const starts = cells.map(c => { const p = parseShift(c.shift); return p ? p[0] : null; });
   let ref = starts.find(v => v != null);
@@ -5022,7 +5037,7 @@ function buildRosterView() {
   const onlyChanged = $('rosterChangedOnly').checked;
 
   const viewToday = ph ? ymd(new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Manila' }))) : today;
-  const calc = ph ? [addDays(days[0], -1), ...days, addDays(days[days.length - 1], 1)] : days;   // PH view needs the neighbouring EST days
+  const calc = ph ? [addDays(days[0], -1), ...days, addDays(days[days.length - 1], 1)] : days;   // PH view needs the neighbouring ET days
   const idx = { pto: indexRecords(ptoList), att: indexAttendance(calledOffList, attTimeList) };
   const data = estData.map(r => ({
     r,
@@ -5045,7 +5060,7 @@ function buildRosterView() {
     (sup === ALL || x.cells.some(c => c.sup === sup)) &&
     (!onlyChanged || x.cells.some(c => c.shiftChg || c.supChg)))
     .sort((a, b) => a.r.Name.localeCompare(b.r.Name));
-  /* Attendance numbers always use the EST month (same as Performance > Attendance tracker), even when the days are shown in PH time */
+  /* Attendance numbers always use the ET month (same as Performance > Attendance tracker), even when the days are shown in PH time */
   data.forEach(x => { x.est = ph ? days.map(date => attendanceFor(x.r, date, today, idx, TRACKER_LATE_LEEWAY_MIN)) : x.cells.map(c => c.att); });
 
   const view = $('rosterView').value, sel = $('rosterAgent'), prevAgent = sel.value;
@@ -5141,8 +5156,8 @@ function buildTeamView() {
 /* =====================================================================
    PTO + ABSENTEEISM TABLES
    ===================================================================== */
-const RECORD_COLS = { 'Name': '👤 Agent Name', 'EST Date': '📅 Date', 'Shift Time': '🕒 Shift Time (EST)', 'Reason': '🚦 Reason', 'Supervisor': '🧑‍💼 Supervisor' };
-/* One cell of the Leaves / Absenteeism tables; the Shift Time column (EST) is shown as AM / PM, and a blank or FALSE value as — */
+const RECORD_COLS = { 'Name': '👤 Agent Name', 'EST Date': '📅 Date', 'Shift Time': '🕒 Shift Time (ET)', 'Reason': '🚦 Reason', 'Supervisor': '🧑‍💼 Supervisor' };
+/* One cell of the Leaves / Absenteeism tables; the Shift Time column (ET) is shown as AM / PM, and a blank or FALSE value as — */
 /* Absenteeism: Reason, then the LOLI Actual log-in / log-out, with the Supervisor as the very last column */
 const recCols = kind => {
   if (kind === 'pto') return { ...RECORD_COLS, 'Duration': '⏳ Duration' };
@@ -5800,7 +5815,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
 /* =====================================================================
    PERIOD FILTER: Year to date / Month to date / Week to date (Mon–Sun) / Date.
-   Every period runs up to today (EST). The monthly score pages use the months the period touches.
+   Every period runs up to today (ET). The monthly score pages use the months the period touches.
    ===================================================================== */
 const PER_PRESETS = ['ytd', 'mtd', 'wtd', 'date'];
 const perIsPreset = m => PER_PRESETS.includes(m);
@@ -6439,7 +6454,7 @@ function buildShiftChanges(date, mins, supFilter) {
   }));
 
   const fmt = t => fmtAMPM(toHHMM(t)) + (t >= 1440 ? ' (next day)' : '');
-  const li = (x, verb) => `<li><strong>${esc(x.name)}</strong><br><small>${verb} ${fmt(x.t)} EST</small>${phLine(phTime(date, x.t))}</li>`;
+  const li = (x, verb) => `<li><strong>${esc(x.name)}</strong><br><small>${verb} ${fmt(x.t)} ET</small>${phLine(phTime(date, x.t))}</li>`;
   const byTime = (a, b) => a.t - b.t || a.name.localeCompare(b.name);
 
   $('comingOnList').innerHTML = coming.length
@@ -6476,7 +6491,7 @@ function buildShiftChanges(date, mins, supFilter) {
    Every scheduled day of the month is classified for each agent:
    OFF > Leave (PTO record) > Late / Left early (worked part of the shift)
    > Called off / NCNS > Present (shift finished) or Upcoming (shift not finished yet).
-   A day turns Present as soon as the shift end time (EST) has passed.
+   A day turns Present as soon as the shift end time (ET) has passed.
    Attendance % = hours worked / hours expected (shift length, 11h by default).
    Late / Left early minutes come from the ATTENDANCE TIME tab:
    late = actual login - shift start, left early = shift end - actual logout.
@@ -6506,6 +6521,7 @@ const utShow = (k, v) => (k === 'ob' || k === 'ol') && utSecs(v) === 0 ? '' : v;
 function utClass(k, v) {
   const s = utSecs(v); if (s == null) return '';
   if (k === 'brk' && s >= UT_BREAK_RED) return 'ut-red';
+  if (k === 'rest' && s > 0) return 'ut-red';
   if (k === 'lunch' && s >= UT_LUNCH_RED) return 'ut-red';
   if (k === 'hours' && s < UT_HOURS_MIN) return 'ut-yel';
   return '';
@@ -6567,6 +6583,14 @@ function lbprrRows() {
     if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
     const o = { name, date, sup: supAt(name, date, supMap.get(normName(name)) || ''), hours: hours.get(normName(name) + '|' + date) || '' };
     LBPRR_COLS.forEach(([k]) => o[k] = c[k] >= 0 ? clean(r[c[k]]) : '');
+    /* Restroom time fills Break up to the 45-minute daily allowance; only what is left over stays under Restroom.
+       A break that is already over 45:00 on its own is left as it is. */
+    const bk = utSecs(o.brk) || 0, rr = utSecs(o.rest) || 0, add = Math.min(rr, Math.max(0, 45 * 60 - bk));
+    if (rr) {
+      const b = bk + add, x = rr - add;
+      o.brk = utFmt(b);
+      o.rest = x ? utFmt(x) : '';
+    }
     if (curTeam !== 'All' && (teamIdx.get(normName(name)) || 'Phone') !== curTeam) return;      // follows the Phone / Chat switch (team from the roster, else Phone)
     out.push(o);
   });
@@ -6692,7 +6716,7 @@ function downloadLbprr() {
 }
 
 /* ---------- LOLI Actual tab: actual log-in / log-out per agent per day ----------
-   Times are read as EST clock times (same as the schedule). Up to LOLI_GRACE_MIN minutes
+   Times are read as ET clock times (same as the schedule). Up to LOLI_GRACE_MIN minutes
    late / early is ignored; beyond that the day is counted as Late / Left early and the
    minutes are deducted from the hours worked. */
 const LOLI_GRACE_MIN = 10;
@@ -6717,7 +6741,7 @@ function parseLoliClock(v) {
   return h * 60 + +m[2];
 }
 /* ---------- Raw log-in / log-out export pasted straight into the "LOLI Actual" tab ----------
-   Raw layout (one row per session):  Agent Name (ID) | Login Date | Logout Date | Duration   (times in EST)
+   Raw layout (one row per session):  Agent Name (ID) | Login Date | Logout Date | Duration   (times in ET)
    It is turned into one row per agent per shift with the headers the rest of the code already reads:
    Agent Name | Date | Actual First Login | Actual Final Logout | Total Logged-in Hours
    Sessions of the same agent belong to one shift when the gap between a logout and the next login is at most
@@ -6819,7 +6843,7 @@ function buildLoliIndex(rows) {
   loliInfo.sample = rows.length ? `${rows.length} rows read; first row: ${(rows[0] || []).slice(0, 5).map(x => clean(x).slice(0, 25)).join(' | ')}` : 'the tab came back empty';
   return m;
 }
-/* Dispute form responses: Timestamp | Supervisor | Submitted by | Agent Name | Shift Date (EST) | Disputed Log-in Time (EST) | Disputed Log-out Time (EST) | Reason.
+/* Dispute form responses: Timestamp | Supervisor | Submitted by | Agent Name | Shift Date (ET) | Disputed Log-in Time (ET) | Disputed Log-out Time (ET) | Reason.
    Columns are found by their header words. The latest submission per agent + date wins, field by field. */
 function buildDisputeIndex(rows) {
   const m = new Map();
@@ -6862,7 +6886,7 @@ function renderDisputeForm() {
     : `<div style="padding:8px 4px;line-height:1.7">
         <h3>🛠️ Set-up needed (one time)</h3>
         <ol>
-          <li>Create a Google Form with these questions: <b>Supervisor</b>, <b>Submitted by</b> (short answer), <b>Agent Name</b> (dropdown), <b>Shift Date (EST)</b> (date), <b>Disputed Log-in Time (EST)</b> (time, optional), <b>Disputed Log-out Time (EST)</b> (time, optional) and <b>Reason</b> (paragraph).</li>
+          <li>Create a Google Form with these questions: <b>Supervisor</b>, <b>Submitted by</b> (short answer), <b>Agent Name</b> (dropdown), <b>Shift Date (ET)</b> (date), <b>Disputed Log-in Time (ET)</b> (time, optional), <b>Disputed Log-out Time (ET)</b> (time, optional) and <b>Reason</b> (paragraph).</li>
           <li>In the form's <i>Responses</i> tab, link it to the <b>Dashboard Live Updates</b> sheet. A new tab is created; open it and copy the number after <code>gid=</code> in the address bar.</li>
           <li>Paste that number into <code>DISPUTE_GID</code> and the form's embed link (Send › &lt;/&gt; Embed) into <code>DISPUTE_FORM_URL</code> at the top of this file's script.</li>
         </ol></div>`;
@@ -6894,7 +6918,7 @@ function shiftHours(shift) {
   return (p[1] <= p[0] ? p[1] + 1440 - p[0] : p[1] - p[0]) / 60;
 }
 
-/* True once the shift's end time has passed (EST). Handles overnight shifts.
+/* True once the shift's end time has passed (ET). Handles overnight shifts.
    Falls back to "the date has passed" when the shift can't be read. */
 function shiftEnded(shift, date, today) {
   const p = parseShift(shift);
@@ -7145,7 +7169,7 @@ function disputeUrl(name, date, supervisor, embedded, by = supervisor) {
   if (fill.length) q.push('usp=pp_url', ...fill);
   return DISPUTE_FORM_URL.split('?')[0] + (q.length ? '?' + q.join('&') : '');
 }
-/* The link shown on a finished calendar day; date is the shift start date in EST */
+/* The link shown on a finished calendar day; date is the shift start date in ET */
 /* Disputes close 2 weeks after the end of the month the day (or misroute) belongs to,
    e.g. anything in November can still be disputed up to Dec 14. After that the links are greyed out. */
 const DISPUTE_WINDOW_DAYS = 14;
@@ -7165,7 +7189,7 @@ function disputeLinkHtml(name, date, supervisor) {
 }
 const fmtHMS = h => { const t = Math.round(h * 3600); return Math.floor(t / 3600) + ':' + String(Math.floor(t % 3600 / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
 /* ---------- Short hours (lost hours) dispute form ----------
-   A second Google Form, only for time logged out during the shift. Questions: Supervisor | Submitted by | Agent Name | Shift Date (EST) | Reason (what happened).
+   A second Google Form, only for time logged out during the shift. Questions: Supervisor | Submitted by | Agent Name | Shift Date (ET) | Reason (what happened).
    Its response tab needs an "Approval Status" column added by the manager; an Approved row removes that day's lost hours (the day's late / left early minutes are not touched).
    SHORT_FORM_URL        = the form's link (ends with /viewform). Empty = no dispute link is shown on short-hours days.
    SHORT_ENTRY           = optional pre-fill field numbers (⋮ menu › Get pre-filled link), same idea as DISPUTE_ENTRY above.
@@ -7578,7 +7602,7 @@ function buildAgentSummary() {
     <div class="trk-legend" style="margin-top:12px"><span class="trk-chip st-present">Green: target met</span><span class="trk-chip st-partial">Amber: just below</span><span class="trk-chip st-absent">Red: well below</span></div>`;
 }
 
-const trackerTip = x => [x.shift && !isOff(x.shift) ? `Shift: ${convertShiftRange(x.shift)} EST` : '', x.half ? `Half-day ${x.half.reason}: ${x.half.label} off (${x.half.covText})` : '', actualTip(x)].filter(Boolean).join('\n');
+const trackerTip = x => [x.shift && !isOff(x.shift) ? `Shift: ${convertShiftRange(x.shift)} ET` : '', x.half ? `Half-day ${x.half.reason}: ${x.half.label} off (${x.half.covText})` : '', actualTip(x)].filter(Boolean).join('\n');
 
 /* Team total: adds up every agent shown (counts and hours for the month) */
 const trackerBand = p => p == null ? '' : p >= 95 ? ' st-present' : p >= 91 ? ' st-partial' : ' st-absent';
@@ -7591,7 +7615,7 @@ function toggleTrackerPctSort() {
   buildTracker();
 }
 
-/* Shift column: the agent's usual shift for the month (most common non-OFF shift, EST) */
+/* Shift column: the agent's usual shift for the month (most common non-OFF shift, ET) */
 function trackerShiftInfo(info) {
   const cnt = new Map();
   info.forEach(x => { if (x.shift && !isOff(x.shift)) cnt.set(x.shift, (cnt.get(x.shift) || 0) + 1); });
@@ -7600,7 +7624,7 @@ function trackerShiftInfo(info) {
   return {
     text: convertShiftRange(list[0][0]),
     varies: list.length > 1,
-    tip: list.map(([sh, n]) => `${convertShiftRange(sh)} EST - ${n} day${n === 1 ? '' : 's'}`).join('\n')
+    tip: list.map(([sh, n]) => `${convertShiftRange(sh)} ET - ${n} day${n === 1 ? '' : 's'}`).join('\n')
   };
 }
 
@@ -7659,7 +7683,7 @@ function trackerGridHtml(rows, monthOf, days, today) {
   }).join('');
 
   return `<div class="panel"><div class="schedule-container"><table class="nosort trk-grid">
-    <thead><tr><th>👤 Agent</th><th title="Usual shift for the month (EST). 🔁 = shift changes during the month">🕒 Shift (EST)</th><th title="Expected days">Exp</th><th title="Present">✔</th><th title="Late / Left early">◐</th><th title="Called off / NCNS">✖</th><th title="Leave">🌴</th><th class="sortable" onclick="toggleTrackerPctSort()" title="Click to sort by attendance % (lowest first, highest first, then by name)">%${sortArrow}</th>${NO_LOGIN_TIMES ? '' : '<th title="Total lost hours: time logged out during the shift (HH:MM:SS)">⏱ Lost Hours</th>'}${head}</tr></thead>
+    <thead><tr><th>👤 Agent</th><th title="Usual shift for the month (ET). 🔁 = shift changes during the month">🕒 Shift (ET)</th><th title="Expected days">Exp</th><th title="Present">✔</th><th title="Late / Left early">◐</th><th title="Called off / NCNS">✖</th><th title="Leave">🌴</th><th class="sortable" onclick="toggleTrackerPctSort()" title="Click to sort by attendance % (lowest first, highest first, then by name)">%${sortArrow}</th>${NO_LOGIN_TIMES ? '' : '<th title="Total lost hours: time logged out during the shift (HH:MM:SS)">⏱ Lost Hours</th>'}${head}</tr></thead>
     <tbody>${totalRow}${body}</tbody></table></div></div>`;
 }
 
@@ -7865,7 +7889,7 @@ function downloadTracker() {
   const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
   const rows = [[
-    'Agent', 'Supervisor', 'Shift (EST)', 'Expected days', 'Present', 'Late/Left early', 'Called off', 'Leave',
+    'Agent', 'Supervisor', 'Shift (ET)', 'Expected days', 'Present', 'Late/Left early', 'Called off', 'Leave',
     'Attendance %', 'Hours worked', 'Hours expected', 'Short hours (h:mm)',
     ...days.map(d => { const dt = parseYMD(d); return `${dt.getDate()} (${DAYS[dt.getDay()].slice(0, 3)})`; })
   ]];
@@ -9866,6 +9890,86 @@ async function out(head,v){const rows=model(v);
 window.agCopy=function(){const a=ssAgents.get(agDrawerName);if(!a)return;
   out(`${a.name} (${a.sup}) - ${ssYmLabel(ssCtx.cym)}`,{att:a.att,qa:a.qa,fcr:a.fcr,wr:a.wr,mis:a.mis,misText:agVal(a,AG_MEASURES.find(m=>m.k==='mis'))});};
 window.agSumCopy=function(){const d=window.agSumCopyData;if(!d){say('Pick an agent first');return;}out(`${d.name} (${d.sup}) - ${d.period}`,d);};
+})();
+</script>
+<style id="nyCss">
+#nyFx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:39}
+#nyDeco{flex:none;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:4px 8px;padding:8px 6px;border-radius:14px;background:#111a36;color:#ffd75e;border:1px solid #ffd75e;font-family:inherit;font-size:13px;font-weight:700;line-height:1.25;text-align:center;cursor:pointer;animation:nyGlow 2s ease-in-out infinite}
+#nyDeco.on{display:flex}
+#nyDeco b{font-size:26px;font-weight:400}
+.side #nyToggle{position:static;flex:none;align-self:center;margin:4px auto}
+#nyToggle[hidden]{display:none}
+#nyToggle{position:fixed;right:88px;bottom:31px;z-index:60;width:36px;height:36px;border-radius:50%;border:1px solid rgba(128,128,128,.35);background:var(--surface,#fff);cursor:pointer;font-size:18px}
+#nyToggle[aria-pressed=false]{opacity:.55;filter:grayscale(1)}
+html.ny-off #nyFx{display:none}
+html.ny-off #nyDeco{opacity:.5;filter:grayscale(1);animation:none}
+@keyframes nyGlow{50%{box-shadow:0 0 24px rgba(255,200,60,.9)}}
+@media (prefers-reduced-motion:reduce){#nyFx{display:none}#nyDeco{animation:none}}
+@media print{#nyFx,#nyDeco,#nyToggle{display:none!important}}
+</style>
+<script id="nyJs">
+/* Happy New Year: fireworks + greeting, shown 26 Dec - 6 Jan. Clicking the greeting at the bottom of the menu turns the fireworks off / on (on small screens, or when the menu has no room, a small 🎆 button takes its place) and remembers the choice.
+   To remove it, delete this block (<style id="nyCss"> and <script id="nyJs">). */
+(() => {
+  const d = new Date(), md = (d.getMonth() + 1) * 100 + d.getDate();
+  if (md < 1226 && md > 106) return;
+  const root = document.documentElement, KEY = 'nyDecor', reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const add = (tag, id) => { const e = document.createElement(tag); e.id = id; document.body.appendChild(e); return e; };
+  const cv = add('canvas', 'nyFx'), btn = add('button', 'nyToggle'), g = cv.getContext('2d');
+  cv.setAttribute('aria-hidden', 'true');
+  const year = d.getFullYear() + (d.getMonth() === 11 ? 1 : 0);
+  btn.type = 'button'; btn.textContent = '🎆'; btn.title = 'New Year animation on / off';
+  const size = () => { cv.width = innerWidth; cv.height = innerHeight; };
+  size(); addEventListener('resize', size);
+  const COLORS = ['#f5b301', '#ff3d6e', '#2f9bff', '#22c55e', '#a855f7', '#ff7a18'];
+  let parts = [], raf = 0, last = 0, next = 0;
+  const burst = () => {
+    const x = cv.width * (.1 + Math.random() * .8), y = cv.height * (.1 + Math.random() * .4), c = COLORS[Math.random() * COLORS.length | 0];
+    for (let i = 0; i < 46; i++) { const a = i / 46 * Math.PI * 2, v = 1 + Math.random() * 2.6; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c }); }
+  };
+  const frame = t => {
+    const k = Math.min((t - last) / 16.7 || 1, 3); last = t;
+    if (t > next) { burst(); next = t + 700 + Math.random() * 900; }
+    g.clearRect(0, 0, cv.width, cv.height);
+    parts = parts.filter(p => (p.life -= .012 * k) > 0);
+    for (const p of parts) {
+      p.vx *= .98; p.vy = p.vy * .98 + .03 * k; p.x += p.vx * k; p.y += p.vy * k;
+      g.globalAlpha = p.life; g.strokeStyle = p.c; g.lineWidth = 2.5; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * 3, p.y - p.vy * 3); g.stroke();
+    }
+    raf = requestAnimationFrame(frame);
+  };
+  const apply = on => {
+    root.classList.toggle('ny-off', !on); btn.setAttribute('aria-pressed', String(on));
+    cancelAnimationFrame(raf); raf = 0;
+    if (on && !reduce) raf = requestAnimationFrame(frame);
+  };
+  let on = true; try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) {}
+  btn.addEventListener('click', () => { on = !on; try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {} apply(on); });
+  /* greeting at the bottom of the menu, where the tree and lantern were; it is the on / off button */
+  const side = document.querySelector('.side');
+  if (side) {
+    const deco = document.createElement('button'); deco.id = 'nyDeco'; deco.type = 'button'; deco.title = btn.title;
+    deco.innerHTML = '<b>🎆</b><span>Happy New Year<br>' + year + '!</span>';
+    deco.addEventListener('click', () => btn.click());
+    const foot = side.querySelector('.side-foot'), tabs = side.querySelector('.tabs');
+    foot && foot.parentNode === side ? side.insertBefore(deco, foot) : side.appendChild(deco);
+    side.insertBefore(btn, deco);                 // small screens: the small button takes the greeting's place
+    let t = 0;
+    const place = () => {                         // show only when the menu list has enough free space under it
+      deco.classList.remove('on'); btn.hidden = false;
+      if (!tabs) return;
+      const kids = [...tabs.children].filter(k => k.offsetParent !== null);
+      if (!kids.length) return;
+      const used = kids[kids.length - 1].getBoundingClientRect().bottom - kids[0].getBoundingClientRect().top;
+      if (!matchMedia('(max-width:900px)').matches && tabs.clientHeight - used > 100) { deco.classList.add('on'); btn.hidden = true; }
+    };
+    const later = () => { clearTimeout(t); t = setTimeout(place, 120); };
+    addEventListener('resize', later); side.addEventListener('click', later);
+    new MutationObserver(later).observe(root, { attributes: true, attributeFilter: ['class'] });
+    setTimeout(place, 400); setTimeout(place, 2500);
+  }
+  apply(on);
 })();
 </script>
 </body>
